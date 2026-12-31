@@ -42,7 +42,8 @@
       "target": [
         "dmg"
       ]
-    }
+    },
+    "releaseType": "release"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
