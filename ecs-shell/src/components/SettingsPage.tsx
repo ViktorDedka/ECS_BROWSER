@@ -6,6 +6,7 @@ import {
   Check,
   Download,
   Globe,
+  Keyboard,
   LayoutGrid,
   Mic,
   Palette,
@@ -17,11 +18,14 @@ import {
   Sliders,
   Trash2,
   Upload,
+  X,
   Zap,
 } from 'lucide-react';
 import type {
   AutoSleepMinutes,
   BrowserSettings,
+  KeybindingActionId,
+  KeybindingGroup,
   MenuItemsConfig,
   NewTabShortcutsLimit,
   SearchEngineId,
@@ -45,6 +49,16 @@ import {
   formatTransferSpeed,
   shouldShowUpdateCta,
 } from '../utils/updater';
+import {
+  DEFAULT_KEYBINDINGS,
+  KEYBINDING_DEFINITIONS,
+  eventToKeyCombo,
+  eventToWheelCombo,
+  findConflictingBindings,
+  formatComboDisplay,
+  getKeybindingById,
+  normalizeCombo,
+} from '../utils/keybindings';
 import { EcsSelect } from './EcsSelect';
 import { SearchEngineIcon } from './FaviconIcon';
 
@@ -55,6 +69,7 @@ export type SettingsSectionId =
   | 'newtab'
   | 'chrome'
   | 'privacy'
+  | 'keybindings'
   | 'updates';
 
 interface SettingsPageProps {
@@ -87,6 +102,7 @@ interface SettingsPageProps {
   onDownloadUpdate: () => void;
   onInstallUpdate: () => void;
   onSetAutoCheckUpdates: (enabled: boolean) => void;
+  onRecordingShortcutChange?: (recording: boolean) => void;
 }
 
 function ToggleSwitch({
@@ -205,6 +221,7 @@ export function SettingsPage({
   onDownloadUpdate,
   onInstallUpdate,
   onSetAutoCheckUpdates,
+  onRecordingShortcutChange,
 }: SettingsPageProps) {
   const t = getShellStrings(settings.locale);
   const [section, setSection] = useState<SettingsSectionId>(
@@ -225,8 +242,88 @@ export function SettingsPage({
   const [bgImageUrlDraft, setBgImageUrlDraft] = useState(
     settings.newTabBackgroundImage.startsWith('https://') ? settings.newTabBackgroundImage : '',
   );
+  const [kbQuery, setKbQuery] = useState('');
+  const [kbGroupFilter, setKbGroupFilter] = useState<'all' | KeybindingGroup>('all');
+  const [recordingId, setRecordingId] = useState<KeybindingActionId | null>(null);
+  const [recordingHint, setRecordingHint] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const bgFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    onRecordingShortcutChange?.(recordingId !== null);
+  }, [recordingId, onRecordingShortcutChange]);
+
+  useEffect(() => {
+    return () => {
+      onRecordingShortcutChange?.(false);
+    };
+  }, [onRecordingShortcutChange]);
+
+  useEffect(() => {
+    if (section !== 'keybindings' && recordingId !== null) {
+      setRecordingId(null);
+      setRecordingHint(null);
+    }
+  }, [section, recordingId]);
+
+  useEffect(() => {
+    if (!recordingId) return;
+    const def = KEYBINDING_DEFINITIONS.find((d) => d.id === recordingId);
+    if (!def) return;
+
+    const updateEntry = (combo: string) => {
+      const next = settings.keybindings.map((entry) =>
+        entry.id === recordingId ? { ...entry, combo } : entry,
+      );
+      onUpdateSettings({ keybindings: next });
+      setRecordingId(null);
+      setRecordingHint(null);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        setRecordingId(null);
+        setRecordingHint(null);
+        return;
+      }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.key === 'Backspace' || e.key === 'Delete')) {
+        updateEntry('');
+        return;
+      }
+      if (def.kind === 'keyboard') {
+        const combo = eventToKeyCombo(e);
+        if (!combo) return;
+        updateEntry(combo);
+      } else {
+        setRecordingHint(t.keybindingsNeedModifier);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (def.kind !== 'wheel') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const combo = eventToWheelCombo(e);
+      if (!combo) {
+        setRecordingHint(t.keybindingsNeedModifier);
+        return;
+      }
+      updateEntry(combo);
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    if (def.kind === 'wheel') {
+      window.addEventListener('wheel', onWheel, { passive: false, capture: true });
+    }
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      if (def.kind === 'wheel') {
+        window.removeEventListener('wheel', onWheel, true);
+      }
+    };
+  }, [recordingId, settings.keybindings, onUpdateSettings, t.keybindingsNeedModifier]);
 
   const showStatus = (kind: 'ok' | 'err', text: string) => {
     setStatusMsg({ kind, text });
@@ -247,6 +344,11 @@ export function SettingsPage({
     { id: 'newtab', label: t.sectionNewTab, icon: <LayoutGrid className="h-3.5 w-3.5 shrink-0" /> },
     { id: 'chrome', label: t.sectionChrome, icon: <Sliders className="h-3.5 w-3.5 shrink-0" /> },
     { id: 'privacy', label: t.sectionSearchPrivacy, icon: <Shield className="h-3.5 w-3.5 shrink-0" /> },
+    {
+      id: 'keybindings',
+      label: t.sectionKeybindings,
+      icon: <Keyboard className="h-3.5 w-3.5 shrink-0" />,
+    },
     {
       id: 'updates',
       label: t.sectionUpdates,
@@ -1127,6 +1229,307 @@ export function SettingsPage({
                 </div>
               </div>
             )}
+
+            {section === 'keybindings' && (() => {
+              const q = kbQuery.trim().toLowerCase();
+              const groupOrder: KeybindingGroup[] = ['wheel', 'tabs', 'navigation', 'tools'];
+
+              const toggleKeybinding = (id: KeybindingActionId, enabled: boolean) => {
+                onUpdateSettings({
+                  keybindings: settings.keybindings.map((entry) =>
+                    entry.id === id ? { ...entry, enabled } : entry,
+                  ),
+                });
+              };
+
+              const clearKeybinding = (id: KeybindingActionId) => {
+                if (recordingId === id) {
+                  setRecordingId(null);
+                  setRecordingHint(null);
+                }
+                onUpdateSettings({
+                  keybindings: settings.keybindings.map((entry) =>
+                    entry.id === id ? { ...entry, combo: '' } : entry,
+                  ),
+                });
+              };
+
+              const resetOneKeybinding = (id: KeybindingActionId) => {
+                const def = KEYBINDING_DEFINITIONS.find((d) => d.id === id);
+                if (!def) return;
+                if (recordingId === id) {
+                  setRecordingId(null);
+                  setRecordingHint(null);
+                }
+                onUpdateSettings({
+                  keybindings: settings.keybindings.map((entry) =>
+                    entry.id === id
+                      ? { ...entry, combo: def.defaultCombo, enabled: def.defaultEnabled }
+                      : entry,
+                  ),
+                });
+              };
+
+              const handleResetAllKeybindings = () => {
+                setRecordingId(null);
+                setRecordingHint(null);
+                onUpdateSettings({
+                  keybindings: DEFAULT_KEYBINDINGS.map((b) => ({ ...b })),
+                });
+                showStatus('ok', t.reset);
+              };
+
+              const visibleGroups = groupOrder
+                .filter((grp) => kbGroupFilter === 'all' || kbGroupFilter === grp)
+                .map((grp) => {
+                  const defs = KEYBINDING_DEFINITIONS.filter((def) => {
+                    if (def.group !== grp) return false;
+                    if (!q) return true;
+                    const entry = getKeybindingById(settings.keybindings, def.id);
+                    const meta = t.keybindingActions[def.id];
+                    const comboText = entry?.combo
+                      ? `${entry.combo} ${formatComboDisplay(entry.combo, settings.locale)}`
+                      : '';
+                    return (
+                      meta.title.toLowerCase().includes(q) ||
+                      meta.desc.toLowerCase().includes(q) ||
+                      comboText.toLowerCase().includes(q)
+                    );
+                  });
+                  return { group: grp, defs };
+                })
+                .filter((item) => item.defs.length > 0);
+
+              const hasAnyChange = KEYBINDING_DEFINITIONS.some((def) => {
+                const entry = getKeybindingById(settings.keybindings, def.id);
+                if (!entry) return false;
+                return (
+                  normalizeCombo(entry.combo) !== normalizeCombo(def.defaultCombo) ||
+                  entry.enabled !== def.defaultEnabled
+                );
+              });
+
+              return (
+                <div data-testid="settings-keybindings-section">
+                  <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-[200px] flex-1">
+                      <h2 className="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                        {t.sectionKeybindings}
+                      </h2>
+                      <p className="mt-0.5 font-mono text-[11px] leading-snug text-[#8C8478]">
+                        {t.keybindingsDesc}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="keybindings-reset-all"
+                      disabled={!hasAnyChange}
+                      onClick={handleResetAllKeybindings}
+                      className="ecs-btn-anim flex shrink-0 items-center gap-1.5 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      {t.keybindingsResetAll}
+                    </button>
+                  </div>
+
+                  {/* Search & category filters */}
+                  <div className="mb-3 flex flex-col gap-2.5 border-b border-[rgba(244,236,220,0.08)] pb-3">
+                    <div className="flex items-center gap-2 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 focus-within:border-[#B00203]">
+                      <Search className="h-3.5 w-3.5 shrink-0 text-[#8C8478]" />
+                      <input
+                        type="text"
+                        value={kbQuery}
+                        onChange={(e) => setKbQuery(e.target.value)}
+                        placeholder={t.keybindingsSearchPlaceholder}
+                        aria-label={t.keybindingsSearchPlaceholder}
+                        data-testid="keybindings-search-input"
+                        className="ecs-bare-input min-w-0 flex-1 bg-transparent font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478]"
+                      />
+                      {kbQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setKbQuery('')}
+                          aria-label={t.clear}
+                          className="text-[#8C8478] hover:text-[#F4ECDC]"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      <SegmentButton
+                        active={kbGroupFilter === 'all'}
+                        testId="keybindings-filter-all"
+                        onClick={() => setKbGroupFilter('all')}
+                      >
+                        {t.keybindingsFilterAll}
+                      </SegmentButton>
+                      {groupOrder.map((grp) => (
+                        <SegmentButton
+                          key={grp}
+                          active={kbGroupFilter === grp}
+                          testId={`keybindings-filter-${grp}`}
+                          onClick={() => setKbGroupFilter(grp)}
+                        >
+                          {t.keybindingsGroups[grp]}
+                        </SegmentButton>
+                      ))}
+                    </div>
+
+                    <p className="font-mono text-[10.5px] leading-snug text-[#8C8478]">
+                      {t.keybindingsWheelHint}
+                    </p>
+                  </div>
+
+                  {/* Grouped shortcut rows */}
+                  {visibleGroups.length === 0 ? (
+                    <div className="py-8 text-center font-mono text-[12px] text-[#8C8478]">
+                      {t.keybindingsNoMatches}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {visibleGroups.map(({ group, defs }) => (
+                        <div key={group}>
+                          <h3 className="mb-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#8C8478]">
+                            {t.keybindingsGroups[group]}
+                          </h3>
+                          <div className="border border-[#2A2522] bg-[#070606]">
+                            {defs.map((def) => {
+                              const entry = getKeybindingById(settings.keybindings, def.id) ?? {
+                                id: def.id,
+                                combo: def.defaultCombo,
+                                enabled: def.defaultEnabled,
+                              };
+                              const meta = t.keybindingActions[def.id];
+                              const isRecording = recordingId === def.id;
+                              const isModified =
+                                normalizeCombo(entry.combo) !== normalizeCombo(def.defaultCombo) ||
+                                entry.enabled !== def.defaultEnabled;
+                              const conflicts = entry.enabled
+                                ? findConflictingBindings(settings.keybindings, def.id, entry.combo)
+                                : [];
+                              const formattedCombo = formatComboDisplay(entry.combo, settings.locale);
+
+                              return (
+                                <div
+                                  key={def.id}
+                                  data-testid={`keybinding-row-${def.id}`}
+                                  data-enabled={entry.enabled ? 'true' : 'false'}
+                                  className={`flex flex-wrap items-center justify-between gap-2.5 border-b border-[rgba(244,236,220,0.08)] px-3 py-2.5 last:border-b-0 ${
+                                    !entry.enabled ? 'opacity-60' : ''
+                                  }`}
+                                >
+                                  <div className="min-w-[180px] flex-1">
+                                    <div className="font-mono text-[12px] font-bold text-[#F4ECDC]">
+                                      {meta.title}
+                                    </div>
+                                    <div className="mt-0.5 font-mono text-[10.5px] leading-snug text-[#8C8478]">
+                                      {meta.desc}
+                                    </div>
+                                    {isRecording && (
+                                      <div className="mt-1 font-mono text-[10.5px] text-[#FF3B2F]">
+                                        {recordingHint ?? t.keybindingsCancelHint}
+                                      </div>
+                                    )}
+                                    {!isRecording && conflicts.length > 0 && (
+                                      <div
+                                        role="alert"
+                                        data-testid={`keybinding-conflict-${def.id}`}
+                                        className="mt-1 flex items-center gap-1.5 font-mono text-[10.5px] text-[#FF3B2F]"
+                                      >
+                                        <AlertTriangle className="h-3 w-3 shrink-0" />
+                                        <span>
+                                          {t.keybindingsConflictWith(
+                                            conflicts
+                                              .map((c) => t.keybindingActions[c.id].title)
+                                              .join(', '),
+                                          )}
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      data-testid={`keybinding-record-${def.id}`}
+                                      aria-pressed={isRecording}
+                                      aria-label={`${meta.title}: ${
+                                        isRecording
+                                          ? def.kind === 'wheel'
+                                            ? t.keybindingsRecordWheelPrompt
+                                            : t.keybindingsRecordPrompt
+                                          : formattedCombo || t.keybindingsUnbound
+                                      }`}
+                                      onClick={() => {
+                                        if (isRecording) {
+                                          setRecordingId(null);
+                                          setRecordingHint(null);
+                                        } else {
+                                          setRecordingId(def.id);
+                                          setRecordingHint(null);
+                                        }
+                                      }}
+                                      className={`ecs-btn-anim min-w-[116px] border px-2.5 py-1 text-center font-mono text-[11px] font-bold ${
+                                        isRecording
+                                          ? 'border-[#FF3B2F] bg-[#B00203] text-[#F4ECDC]'
+                                          : entry.combo
+                                            ? 'border-[#2A2522] bg-[#0D0708] text-[#F4ECDC] hover:border-[#B00203]'
+                                            : 'border-[#2A2522] bg-[#0D0708] text-[#8C8478] hover:border-[#B00203] hover:text-[#F4ECDC]'
+                                      }`}
+                                    >
+                                      {isRecording
+                                        ? def.kind === 'wheel'
+                                          ? t.keybindingsRecordWheelPrompt
+                                          : t.keybindingsRecordPrompt
+                                        : formattedCombo || t.keybindingsUnbound}
+                                    </button>
+
+                                    {entry.combo && (
+                                      <button
+                                        type="button"
+                                        data-testid={`keybinding-clear-${def.id}`}
+                                        onClick={() => clearKeybinding(def.id)}
+                                        aria-label={`${t.keybindingsClearBtn} ${meta.title}`}
+                                        title={t.keybindingsClearBtn}
+                                        className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center border border-[#2A2522] bg-[#0D0708] text-[#8C8478] hover:border-[#B00203] hover:text-[#F4ECDC]"
+                                      >
+                                        <X className="h-3 w-3" />
+                                      </button>
+                                    )}
+
+                                    {isModified && (
+                                      <button
+                                        type="button"
+                                        data-testid={`keybinding-reset-${def.id}`}
+                                        onClick={() => resetOneKeybinding(def.id)}
+                                        aria-label={`${t.reset} ${meta.title}`}
+                                        title={t.reset}
+                                        className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center border border-[#2A2522] bg-[#0D0708] text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC]"
+                                      >
+                                        <RotateCcw className="h-3 w-3" />
+                                      </button>
+                                    )}
+
+                                    <ToggleSwitch
+                                      checked={entry.enabled}
+                                      label={meta.title}
+                                      testId={`keybinding-toggle-${def.id}`}
+                                      onChange={(next) => toggleKeybinding(def.id, next)}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {section === 'updates' && (() => {
               const lastCheckedText = formatLastChecked(updateState.lastCheckedAt, settings.locale);

@@ -59,6 +59,8 @@ import {
   togglePinTab,
   upsertBookmarkInFolder,
   upsertDownloadItem,
+  VERTICAL_TAB_RAIL_DEFAULT_WIDTH,
+  resolveVerticalTabWidth,
   wakeTabById,
 } from './utils/browserState';
 import { getShellStrings } from './utils/i18n';
@@ -72,6 +74,12 @@ import {
   sanitizeBrowserSettings,
 } from './utils/settings';
 import { createDefaultUpdateState } from './utils/updater';
+import {
+  eventToKeyCombo,
+  eventToWheelCombo,
+  findActionForCombo,
+  isSingleUnmodifiedKeyCombo,
+} from './utils/keybindings';
 import { TabStrip } from './components/TabStrip';
 import { VerticalTabRail } from './components/VerticalTabRail';
 import { NavToolbar } from './components/NavToolbar';
@@ -173,6 +181,28 @@ export default function App() {
     }
     return 'horizontal';
   });
+
+  const [verticalTabWidth, setVerticalTabWidth] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('ecs-shell-vertical-tab-width'));
+      if (Number.isFinite(saved) && saved > 0) {
+        return resolveVerticalTabWidth(saved);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return VERTICAL_TAB_RAIL_DEFAULT_WIDTH;
+  });
+
+  const handleResizeVerticalTabWidth = useCallback((rawWidth: number) => {
+    const next = resolveVerticalTabWidth(rawWidth);
+    setVerticalTabWidth(next);
+    try {
+      window.localStorage.setItem('ecs-shell-vertical-tab-width', String(next));
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   const [omniboxFocused, setOmniboxFocused] = useState(false);
   const [omniboxValue, setOmniboxValue] = useState('');
@@ -928,14 +958,68 @@ export default function App() {
     [activeTab, handleZoomTabStep],
   );
 
-  // Ctrl + Mouse Wheel zoom (works on ECS Shell UI, ecs://newtab, and Split View panes)
+  const isRecordingShortcutRef = useRef(false);
+  const handleRecordingShortcutChange = useCallback((recording: boolean) => {
+    isRecordingShortcutRef.current = recording;
+  }, []);
+
+  const handleDuplicateTab = useCallback((id: string) => {
+    const src = tabsRef.current.find((t) => t.id === id);
+    if (!src) return;
+    const copyId = `tab-${nextTabCounterRef.current++}`;
+    const dup = createTab(copyId, src.url, {
+      title: src.title,
+      favicon: src.favicon,
+      faviconUrl: src.faviconUrl,
+    });
+    setTabs((prev) => {
+      const idx = prev.findIndex((t) => t.id === id);
+      const next = [...prev];
+      next.splice(idx + 1, 0, dup);
+      return next;
+    });
+    setActiveTabId(copyId);
+  }, []);
+
+  const handleCycleTab = useCallback(
+    (delta: 1 | -1) => {
+      const list = tabsRef.current;
+      if (list.length < 2) return;
+      const curIdx = list.findIndex((t) => t.id === activeTabIdRef.current);
+      const baseIdx = curIdx >= 0 ? curIdx : 0;
+      const nextIdx = (baseIdx + delta + list.length) % list.length;
+      handleSelectTab(list[nextIdx].id);
+    },
+    [handleSelectTab],
+  );
+
+  // Configurable mouse wheel bindings (e.g., Alt+Wheel cycles open tabs, Ctrl+Wheel zooms, Alt+Shift+Wheel bookmarks)
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.deltaY === 0) return;
+      if (isRecordingShortcutRef.current || e.deltaY === 0) return;
+      const combo = eventToWheelCombo(e);
+      if (!combo) return;
+      const action = findActionForCombo(settings.keybindings, combo, 'wheel');
+      if (!action) return;
+
       e.preventDefault();
 
       const scaledDelta =
         e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+
+      if (action === 'scrollBookmarksWheel') {
+        const treeEl = document.querySelector<HTMLElement>('[data-testid="bookmark-tree-drop-root"]');
+        const listEl = document.querySelector<HTMLElement>('[data-testid="bookmarks-scroll-list"]');
+        const scrollTarget = treeEl ?? listEl;
+        if (scrollTarget) {
+          scrollTarget.scrollTop += scaledDelta;
+        } else {
+          setContextMenu(null);
+          setOmniboxFocused(false);
+          setActivePopover('bookmark');
+        }
+        return;
+      }
 
       if (
         (wheelDeltaRef.current > 0 && scaledDelta < 0) ||
@@ -954,14 +1038,21 @@ export default function App() {
       }, 180);
 
       if (Math.abs(wheelDeltaRef.current) < 40) return;
-      const direction: 'in' | 'out' = wheelDeltaRef.current < 0 ? 'in' : 'out';
+      const scrollDown = wheelDeltaRef.current > 0;
       wheelDeltaRef.current = 0;
 
-      const targetEl = e.target instanceof Element ? e.target : null;
-      const paneEl = targetEl?.closest('[data-testid="newtab-page"][data-tab-id]');
-      const targetTabId = paneEl?.getAttribute('data-tab-id') || activeTabIdRef.current;
-      if (targetTabId) {
-        handleZoomTabStep(targetTabId, direction);
+      if (action === 'zoomPageWheel') {
+        const direction: 'in' | 'out' = scrollDown ? 'out' : 'in';
+        const targetEl = e.target instanceof Element ? e.target : null;
+        const paneEl = targetEl?.closest(
+          '[data-testid="newtab-page"][data-tab-id], [data-testid="settings-page"][data-tab-id]',
+        );
+        const targetTabId = paneEl?.getAttribute('data-tab-id') || activeTabIdRef.current;
+        if (targetTabId) {
+          handleZoomTabStep(targetTabId, direction);
+        }
+      } else if (action === 'cycleTabsWheel') {
+        handleCycleTab(scrollDown ? 1 : -1);
       }
     };
 
@@ -973,7 +1064,7 @@ export default function App() {
         wheelResetTimerRef.current = null;
       }
     };
-  }, [handleZoomTabStep]);
+  }, [handleCycleTab, handleZoomTabStep, settings.keybindings]);
 
   const handleToggleBookmark = useCallback(() => {
     if (!activeTab || isInternalUrl(activeTab.url)) return;
@@ -1548,10 +1639,11 @@ export default function App() {
     return () => window.removeEventListener('mousedown', handlePointerDown);
   }, [activePopover, contextMenu]);
 
-  // Global browser chrome keyboard shortcuts (handles focus inside renderer shell)
+  // Configurable global browser chrome keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const mod = e.ctrlKey || e.metaKey;
+      if (isRecordingShortcutRef.current) return;
+
       if (e.key === 'Escape') {
         if (commandPaletteOpen) {
           setCommandPaletteOpen(false);
@@ -1572,50 +1664,112 @@ export default function App() {
         if (activeTab?.isLoading) handleStopLoading(activeTab.id);
         return;
       }
-      if (mod && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (commandPaletteOpen) {
-          setCommandPaletteOpen(false);
-        } else {
-          handleOpenCommandPalette();
-        }
-      } else if (mod && e.key.toLowerCase() === 'f') {
-        e.preventDefault();
-        handleOpenFindInPage();
-      } else if (mod && e.key.toLowerCase() === 'l') {
-        e.preventDefault();
-        omniboxInputRef.current?.focus();
-        omniboxInputRef.current?.select();
-      } else if (mod && e.key.toLowerCase() === 't') {
-        e.preventDefault();
-        handleNewTab();
-      } else if (mod && e.key.toLowerCase() === 'w') {
-        e.preventDefault();
-        if (activeTab && !activeTab.pinned) handleCloseTab(activeTab.id);
-      } else if (mod && e.key.toLowerCase() === 'r') {
-        e.preventDefault();
-        handleReloadOrStop();
-      } else if (mod && e.key.toLowerCase() === 'd') {
-        e.preventDefault();
-        handleToggleBookmark();
-      } else if (mod && (e.key === '=' || e.key === '+')) {
-        e.preventDefault();
-        handleZoomStep('in');
-      } else if (mod && (e.key === '-' || e.key === '_')) {
-        e.preventDefault();
-        handleZoomStep('out');
-      } else if (mod && e.key === '0') {
-        e.preventDefault();
-        handleZoomStep('reset');
-      } else if (mod && e.key === ',') {
-        e.preventDefault();
-        handleOpenSettings();
-      } else if (e.altKey && e.key === 'ArrowLeft') {
-        e.preventDefault();
-        handleGoBack();
-      } else if (e.altKey && e.key === 'ArrowRight') {
-        e.preventDefault();
-        handleGoForward();
+
+      const combo = eventToKeyCombo(e);
+      if (!combo) return;
+
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      const isEditable =
+        Boolean(target) &&
+        (target!.tagName === 'INPUT' ||
+          target!.tagName === 'TEXTAREA' ||
+          target!.tagName === 'SELECT' ||
+          target!.isContentEditable);
+      if (isEditable && isSingleUnmodifiedKeyCombo(combo)) return;
+
+      const action = findActionForCombo(settings.keybindings, combo, 'keyboard');
+      if (!action) return;
+
+      e.preventDefault();
+      switch (action) {
+        case 'newTab':
+          handleNewTab();
+          break;
+        case 'closeTab':
+          if (activeTab && !activeTab.pinned) handleCloseTab(activeTab.id);
+          break;
+        case 'duplicateTab':
+          if (activeTab) handleDuplicateTab(activeTab.id);
+          break;
+        case 'nextTab':
+          handleCycleTab(1);
+          break;
+        case 'prevTab':
+          handleCycleTab(-1);
+          break;
+        case 'togglePin':
+          if (activeTab) setTabs((prev) => togglePinTab(prev, activeTab.id));
+          break;
+        case 'toggleMute':
+          if (activeTab) handleToggleMute(activeTab.id);
+          break;
+        case 'sleepActiveTab':
+          if (activeTab) handleToggleSleepTab(activeTab.id);
+          break;
+        case 'goBack':
+          handleGoBack();
+          break;
+        case 'goForward':
+          handleGoForward();
+          break;
+        case 'reload':
+          handleReloadOrStop();
+          break;
+        case 'focusAddress':
+          omniboxInputRef.current?.focus();
+          omniboxInputRef.current?.select();
+          break;
+        case 'zoomIn':
+          handleZoomStep('in');
+          break;
+        case 'zoomOut':
+          handleZoomStep('out');
+          break;
+        case 'zoomReset':
+          handleZoomStep('reset');
+          break;
+        case 'commandPalette':
+          if (commandPaletteOpen) {
+            setCommandPaletteOpen(false);
+          } else {
+            handleOpenCommandPalette();
+          }
+          break;
+        case 'findInPage':
+          handleOpenFindInPage();
+          break;
+        case 'toggleBookmark':
+          handleToggleBookmark();
+          break;
+        case 'openBookmarks':
+          setContextMenu(null);
+          setOmniboxFocused(false);
+          setActivePopover((prev) => (prev === 'bookmark' ? null : 'bookmark'));
+          break;
+        case 'openBookmarkFolders':
+          setContextMenu(null);
+          setOmniboxFocused(false);
+          setActivePopover((prev) => (prev === 'bookmarkTree' ? null : 'bookmarkTree'));
+          break;
+        case 'openHistory':
+          setContextMenu(null);
+          setOmniboxFocused(false);
+          setActivePopover((prev) => (prev === 'history' ? null : 'history'));
+          break;
+        case 'openDownloads':
+          setContextMenu(null);
+          setOmniboxFocused(false);
+          setActivePopover((prev) => (prev === 'downloads' ? null : 'downloads'));
+          break;
+        case 'openSettings':
+          handleOpenSettings();
+          break;
+        case 'toggleSplitView':
+          handleToggleSplitView();
+          break;
+        case 'toggleTabLayout':
+          handleToggleTabLayout();
+          break;
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -1628,6 +1782,8 @@ export default function App() {
     findBarOpen,
     handleCloseFindBar,
     handleCloseTab,
+    handleCycleTab,
+    handleDuplicateTab,
     handleGoBack,
     handleGoForward,
     handleNewTab,
@@ -1637,7 +1793,12 @@ export default function App() {
     handleReloadOrStop,
     handleStopLoading,
     handleToggleBookmark,
+    handleToggleMute,
+    handleToggleSleepTab,
+    handleToggleSplitView,
+    handleToggleTabLayout,
     handleZoomStep,
+    settings.keybindings,
   ]);
 
   const shellStrings = getShellStrings(settings.locale);
@@ -1691,7 +1852,7 @@ export default function App() {
         <header
           ref={chromeRef}
           data-testid="browser-chrome"
-          className={`relative z-40 w-full shrink-0 bg-[#0D0708] ${
+          className={`ecs-drag-region relative z-40 w-full shrink-0 bg-[#0D0708] ${
             tabLayout === 'vertical' ? 'h-[50px]' : 'h-[92px]'
           }`}
         >
@@ -1937,6 +2098,7 @@ export default function App() {
           {activePopover === 'bookmarkTree' && (
             <BookmarkTreePopover
               tabLayout={tabLayout}
+              verticalTabWidth={verticalTabWidth}
               locale={settings.locale}
               openBookmarksInNewTab={settings.openBookmarksInNewTab}
               activeTab={activeTab}
@@ -1968,6 +2130,8 @@ export default function App() {
               splitTabIds={splitTabIds}
               bookmarkTreeOpen={activePopover === 'bookmarkTree'}
               locale={settings.locale}
+              width={verticalTabWidth}
+              onResizeWidth={handleResizeVerticalTabWidth}
               onSelectTab={handleSelectTab}
               onCloseTab={handleCloseTab}
               onNewTab={() => handleNewTab()}
@@ -2035,6 +2199,7 @@ export default function App() {
                 onDownloadUpdate={handleDownloadUpdate}
                 onInstallUpdate={handleInstallUpdate}
                 onSetAutoCheckUpdates={handleSetAutoCheckUpdates}
+                onRecordingShortcutChange={handleRecordingShortcutChange}
               />
             )}
             {!isSplitActive && activeTab && !isSettingsUrl(activeTab.url) && isNewTabUrl(activeTab.url) && (
@@ -2111,6 +2276,7 @@ export default function App() {
                       onDownloadUpdate={handleDownloadUpdate}
                       onInstallUpdate={handleInstallUpdate}
                       onSetAutoCheckUpdates={handleSetAutoCheckUpdates}
+                      onRecordingShortcutChange={handleRecordingShortcutChange}
                     />
                   )}
                   {!isSettingsUrl(leftTab.url) && isNewTabUrl(leftTab.url) && (
@@ -2167,6 +2333,7 @@ export default function App() {
                       onDownloadUpdate={handleDownloadUpdate}
                       onInstallUpdate={handleInstallUpdate}
                       onSetAutoCheckUpdates={handleSetAutoCheckUpdates}
+                      onRecordingShortcutChange={handleRecordingShortcutChange}
                     />
                   )}
                   {!isSettingsUrl(rightTab.url) && isNewTabUrl(rightTab.url) && (
@@ -2304,23 +2471,7 @@ export default function App() {
               totalTabs={tabs.length}
               onClose={() => setContextMenu(null)}
               onReload={handleReloadTab}
-              onDuplicate={(id) => {
-                const src = tabs.find((t) => t.id === id);
-                if (!src) return;
-                const copyId = `tab-${nextTabCounterRef.current++}`;
-                const dup = createTab(copyId, src.url, {
-                  title: src.title,
-                  favicon: src.favicon,
-                  faviconUrl: src.faviconUrl,
-                });
-                setTabs((prev) => {
-                  const idx = prev.findIndex((t) => t.id === id);
-                  const next = [...prev];
-                  next.splice(idx + 1, 0, dup);
-                  return next;
-                });
-                setActiveTabId(copyId);
-              }}
+              onDuplicate={handleDuplicateTab}
               onTogglePin={(id) => setTabs((prev) => togglePinTab(prev, id))}
               onToggleMute={handleToggleMute}
               onToggleSleep={handleToggleSleepTab}

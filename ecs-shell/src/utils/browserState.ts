@@ -1033,3 +1033,29 @@ export function buildCommandPaletteItems(
     ...historyItems.filter(matchItem),
   ].slice(0, 18);
 }
+
+export const VERTICAL_TAB_RAIL_COLLAPSED_WIDTH = 56;
+export const VERTICAL_TAB_RAIL_COMPACT_THRESHOLD = 112;
+export const VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH = 148;
+export const VERTICAL_TAB_RAIL_DEFAULT_WIDTH = 258;
+export const VERTICAL_TAB_RAIL_MAX_WIDTH = 440;
+
+export function resolveVerticalTabWidth(rawWidth: number): number {
+  if (!Number.isFinite(rawWidth)) {
+    return VERTICAL_TAB_RAIL_DEFAULT_WIDTH;
+  }
+  if (rawWidth < VERTICAL_TAB_RAIL_COMPACT_THRESHOLD) {
+    return VERTICAL_TAB_RAIL_COLLAPSED_WIDTH;
+  }
+  return Math.round(
+    Math.min(
+      VERTICAL_TAB_RAIL_MAX_WIDTH,
+      Math.max(VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH, rawWidth),
+    ),
+  );
+}
+
+export function isVerticalTabRailCollapsed(width: number): boolean {
+  return Number.isFinite(width) && width < VERTICAL_TAB_RAIL_COMPACT_THRESHOLD;
+}
+

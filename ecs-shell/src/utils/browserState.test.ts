@@ -33,6 +33,12 @@ import {
   togglePinTab,
   upsertBookmarkInFolder,
   upsertDownloadItem,
+  VERTICAL_TAB_RAIL_COLLAPSED_WIDTH,
+  VERTICAL_TAB_RAIL_DEFAULT_WIDTH,
+  VERTICAL_TAB_RAIL_MAX_WIDTH,
+  VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH,
+  isVerticalTabRailCollapsed,
+  resolveVerticalTabWidth,
   wakeTabById,
 } from './browserState';
 
@@ -421,5 +427,15 @@ test('upsertBookmarkInFolder moves existing bookmarks by id or url and creates n
   );
 });
 
+test('vertical tab rail width clamps expanded range and snaps cleanly to icon-only mode', () => {
+  assert.equal(resolveVerticalTabWidth(Number.NaN), VERTICAL_TAB_RAIL_DEFAULT_WIDTH);
+  assert.equal(resolveVerticalTabWidth(40), VERTICAL_TAB_RAIL_COLLAPSED_WIDTH);
+  assert.equal(resolveVerticalTabWidth(111), VERTICAL_TAB_RAIL_COLLAPSED_WIDTH);
+  assert.equal(resolveVerticalTabWidth(112), VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH);
+  assert.equal(resolveVerticalTabWidth(130), VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH);
+  assert.equal(resolveVerticalTabWidth(240.6), 241);
+  assert.equal(resolveVerticalTabWidth(900), VERTICAL_TAB_RAIL_MAX_WIDTH);
 
-
+  assert.equal(isVerticalTabRailCollapsed(VERTICAL_TAB_RAIL_COLLAPSED_WIDTH), true);
+  assert.equal(isVerticalTabRailCollapsed(VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH), false);
+});

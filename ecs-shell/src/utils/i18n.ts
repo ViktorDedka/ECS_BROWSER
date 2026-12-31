@@ -1,4 +1,9 @@
-import type { CommandPaletteGroup, LocaleCode } from '../types/browser';
+import type {
+  CommandPaletteGroup,
+  KeybindingActionId,
+  KeybindingGroup,
+  LocaleCode,
+} from '../types/browser';
 
 export interface ShellStrings {
   // Common
@@ -84,6 +89,7 @@ export interface ShellStrings {
   openInSplitView: string;
   bookmarkFolders: string;
   switchToHorizontalTabs: string;
+  resizeVerticalTabs: string;
   // Omnibox suggestions
   omniboxSuggestionsLabel: string;
   navigateToUrl: string;
@@ -331,6 +337,23 @@ export interface ShellStrings {
   updateStatusUnavailable: string;
   updateReleaseNotes: string;
   updateDevHint: string;
+  // Keybindings
+  sectionKeybindings: string;
+  keybindingsDesc: string;
+  keybindingsSearchPlaceholder: string;
+  keybindingsFilterAll: string;
+  keybindingsResetAll: string;
+  keybindingsRecordPrompt: string;
+  keybindingsRecordWheelPrompt: string;
+  keybindingsUnbound: string;
+  keybindingsClearBtn: string;
+  keybindingsCancelHint: string;
+  keybindingsWheelHint: string;
+  keybindingsNeedModifier: string;
+  keybindingsConflictWith: (label: string) => string;
+  keybindingsNoMatches: string;
+  keybindingsGroups: Record<KeybindingGroup, string>;
+  keybindingActions: Record<KeybindingActionId, { title: string; desc: string }>;
 }
 
 const RU: ShellStrings = {
@@ -413,6 +436,7 @@ const RU: ShellStrings = {
   openInSplitView: 'Открыть в Split View',
   bookmarkFolders: 'Папки закладок',
   switchToHorizontalTabs: 'Переключить на горизонтальные вкладки',
+  resizeVerticalTabs: 'Изменить ширину панели вкладок',
   omniboxSuggestionsLabel: 'Подсказки адресной строки',
   navigateToUrl: 'Перейти по адресу',
   searchWithEngine: (engine) => `Искать в ${engine}`,
@@ -651,6 +675,140 @@ const RU: ShellStrings = {
   updateStatusUnavailable: 'Недоступно в этом режиме',
   updateReleaseNotes: 'Что нового',
   updateDevHint: 'Автообновление через GitHub Releases работает в установленной сборке Electron (electron-builder).',
+  sectionKeybindings: 'Сочетания клавиш',
+  keybindingsDesc: 'Настройте горячие клавиши и действия с колесом мыши. Можно отключать, очищать и менять любые комбинации.',
+  keybindingsSearchPlaceholder: 'Поиск по действиям или клавишам…',
+  keybindingsFilterAll: 'Все',
+  keybindingsResetAll: 'Сбросить все',
+  keybindingsRecordPrompt: 'Нажмите сочетание…',
+  keybindingsRecordWheelPrompt: 'Зажмите модификатор и крутите колесо…',
+  keybindingsUnbound: 'Не задано',
+  keybindingsClearBtn: 'Очистить',
+  keybindingsCancelHint: 'Esc — отмена · Backspace — очистить',
+  keybindingsWheelHint: 'Для колеса мыши нужен модификатор (Alt, Ctrl или Shift), чтобы обычная прокрутка не ломалась.',
+  keybindingsNeedModifier: 'Удерживайте Ctrl, Alt или Shift при прокрутке колеса',
+  keybindingsConflictWith: (label) => `Конфликт с: ${label}`,
+  keybindingsNoMatches: 'Подходящие действия не найдены',
+  keybindingsGroups: {
+    wheel: 'Колесо мыши',
+    tabs: 'Вкладки',
+    navigation: 'Навигация',
+    tools: 'Инструменты',
+  },
+  keybindingActions: {
+    scrollBookmarksWheel: {
+      title: 'Прокрутка закладок',
+      desc: 'Открывает список закладок или прокручивает открытые закладки/дерево папок.',
+    },
+    zoomPageWheel: {
+      title: 'Масштаб страницы',
+      desc: 'Увеличивает или уменьшает масштаб текущей вкладки колесом мыши.',
+    },
+    cycleTabsWheel: {
+      title: 'Прокрутка вкладок колесом',
+      desc: 'Переключает и листает открытые вкладки со страницами вперёд и назад.',
+    },
+    newTab: {
+      title: 'Новая вкладка',
+      desc: 'Открывает новую вкладку согласно настройкам запуска.',
+    },
+    closeTab: {
+      title: 'Закрыть вкладку',
+      desc: 'Закрывает активную незакреплённую вкладку.',
+    },
+    duplicateTab: {
+      title: 'Дублировать вкладку',
+      desc: 'Создаёт копию активной вкладки рядом с ней.',
+    },
+    nextTab: {
+      title: 'Следующая вкладка',
+      desc: 'Переключает на следующую вкладку по порядку.',
+    },
+    prevTab: {
+      title: 'Предыдущая вкладка',
+      desc: 'Переключает на предыдущую вкладку по порядку.',
+    },
+    togglePin: {
+      title: 'Закрепить / открепить вкладку',
+      desc: 'Переключает закрепление активной вкладки.',
+    },
+    toggleMute: {
+      title: 'Звук вкладки',
+      desc: 'Включает или выключает звук в активной вкладке.',
+    },
+    sleepActiveTab: {
+      title: 'Усыпить / разбудить вкладку',
+      desc: 'Выгружает или восстанавливает активную вкладку.',
+    },
+    goBack: {
+      title: 'Назад',
+      desc: 'Переход на предыдущую страницу в истории вкладки.',
+    },
+    goForward: {
+      title: 'Вперёд',
+      desc: 'Переход на следующую страницу в истории вкладки.',
+    },
+    reload: {
+      title: 'Обновить / остановить',
+      desc: 'Перезагружает активную вкладку или останавливает загрузку.',
+    },
+    focusAddress: {
+      title: 'Адресная строка',
+      desc: 'Ставит фокус в адресную строку и выделяет URL.',
+    },
+    zoomIn: {
+      title: 'Увеличить масштаб',
+      desc: 'Увеличивает масштаб активной вкладки на один шаг.',
+    },
+    zoomOut: {
+      title: 'Уменьшить масштаб',
+      desc: 'Уменьшает масштаб активной вкладки на один шаг.',
+    },
+    zoomReset: {
+      title: 'Сбросить масштаб',
+      desc: 'Возвращает масштаб активной вкладки к 100%.',
+    },
+    commandPalette: {
+      title: 'Палитра команд',
+      desc: 'Открывает или закрывает быстрый поиск команд и вкладок.',
+    },
+    findInPage: {
+      title: 'Поиск на странице',
+      desc: 'Открывает панель поиска текста в активной вкладке.',
+    },
+    toggleBookmark: {
+      title: 'Добавить / убрать закладку',
+      desc: 'Сохраняет или удаляет текущую страницу из закладок.',
+    },
+    openBookmarks: {
+      title: 'Список закладок',
+      desc: 'Открывает или закрывает выпадающий список закладок.',
+    },
+    openBookmarkFolders: {
+      title: 'Дерево папок закладок',
+      desc: 'Открывает или закрывает окно папок и подпапок закладок.',
+    },
+    openHistory: {
+      title: 'История',
+      desc: 'Открывает или закрывает список истории посещений.',
+    },
+    openDownloads: {
+      title: 'Загрузки',
+      desc: 'Открывает или закрывает панель загрузок.',
+    },
+    openSettings: {
+      title: 'Настройки',
+      desc: 'Открывает внутреннюю страницу ecs://settings.',
+    },
+    toggleSplitView: {
+      title: 'Split View',
+      desc: 'Включает или выключает режим двух вкладок рядом.',
+    },
+    toggleTabLayout: {
+      title: 'Расположение вкладок',
+      desc: 'Переключает между горизонтальной и вертикальной панелью вкладок.',
+    },
+  },
 };
 
 const EN: ShellStrings = {
@@ -733,6 +891,7 @@ const EN: ShellStrings = {
   openInSplitView: 'Open in Split View',
   bookmarkFolders: 'Bookmark folders',
   switchToHorizontalTabs: 'Switch to horizontal tabs',
+  resizeVerticalTabs: 'Resize tab sidebar',
   omniboxSuggestionsLabel: 'Address bar suggestions',
   navigateToUrl: 'Navigate to URL',
   searchWithEngine: (engine) => `Search with ${engine}`,
@@ -971,6 +1130,140 @@ const EN: ShellStrings = {
   updateStatusUnavailable: 'Unavailable in this mode',
   updateReleaseNotes: 'Release notes',
   updateDevHint: 'Auto-updating via GitHub Releases runs inside the packaged Electron build (electron-builder).',
+  sectionKeybindings: 'Keybindings',
+  keybindingsDesc: 'Customize keyboard shortcuts and mouse wheel modifiers. Toggle, clear, or rebind any action.',
+  keybindingsSearchPlaceholder: 'Search actions or shortcuts…',
+  keybindingsFilterAll: 'All',
+  keybindingsResetAll: 'Reset all',
+  keybindingsRecordPrompt: 'Press shortcut…',
+  keybindingsRecordWheelPrompt: 'Hold modifier + scroll wheel…',
+  keybindingsUnbound: 'Unbound',
+  keybindingsClearBtn: 'Clear',
+  keybindingsCancelHint: 'Esc to cancel · Backspace to clear',
+  keybindingsWheelHint: 'Wheel shortcuts require a modifier (Alt, Ctrl, or Shift) so normal scrolling always works.',
+  keybindingsNeedModifier: 'Hold Ctrl, Alt, or Shift while scrolling',
+  keybindingsConflictWith: (label) => `Conflicts with: ${label}`,
+  keybindingsNoMatches: 'No matching actions found',
+  keybindingsGroups: {
+    wheel: 'Mouse Wheel',
+    tabs: 'Tabs',
+    navigation: 'Navigation',
+    tools: 'Tools',
+  },
+  keybindingActions: {
+    scrollBookmarksWheel: {
+      title: 'Scroll bookmarks',
+      desc: 'Opens the bookmarks list or scrolls the open bookmarks/folder tree.',
+    },
+    zoomPageWheel: {
+      title: 'Zoom page',
+      desc: 'Zooms the active tab in or out with the mouse wheel.',
+    },
+    cycleTabsWheel: {
+      title: 'Scroll open tabs with wheel',
+      desc: 'Cycles through your open browser tabs forward and backward.',
+    },
+    newTab: {
+      title: 'New tab',
+      desc: 'Opens a new tab using your startup target preference.',
+    },
+    closeTab: {
+      title: 'Close tab',
+      desc: 'Closes the active unpinned tab.',
+    },
+    duplicateTab: {
+      title: 'Duplicate tab',
+      desc: 'Creates a copy of the active tab next to it.',
+    },
+    nextTab: {
+      title: 'Next tab',
+      desc: 'Switches to the next open tab.',
+    },
+    prevTab: {
+      title: 'Previous tab',
+      desc: 'Switches to the previous open tab.',
+    },
+    togglePin: {
+      title: 'Pin / unpin tab',
+      desc: 'Toggles pinning on the active tab.',
+    },
+    toggleMute: {
+      title: 'Toggle mute',
+      desc: 'Mutes or unmutes audio in the active tab.',
+    },
+    sleepActiveTab: {
+      title: 'Sleep / wake tab',
+      desc: 'Unloads or wakes the active tab.',
+    },
+    goBack: {
+      title: 'Go back',
+      desc: 'Navigates to the previous page in tab history.',
+    },
+    goForward: {
+      title: 'Go forward',
+      desc: 'Navigates to the next page in tab history.',
+    },
+    reload: {
+      title: 'Reload / stop',
+      desc: 'Reloads the active tab or stops loading.',
+    },
+    focusAddress: {
+      title: 'Focus address bar',
+      desc: 'Focuses the omnibox and selects the URL.',
+    },
+    zoomIn: {
+      title: 'Zoom in',
+      desc: 'Increases zoom level of the active tab.',
+    },
+    zoomOut: {
+      title: 'Zoom out',
+      desc: 'Decreases zoom level of the active tab.',
+    },
+    zoomReset: {
+      title: 'Reset zoom',
+      desc: 'Resets active tab zoom to 100%.',
+    },
+    commandPalette: {
+      title: 'Command palette',
+      desc: 'Opens or closes quick command and tab search.',
+    },
+    findInPage: {
+      title: 'Find in page',
+      desc: 'Opens the find bar inside the active tab.',
+    },
+    toggleBookmark: {
+      title: 'Toggle bookmark',
+      desc: 'Saves or removes the current page from bookmarks.',
+    },
+    openBookmarks: {
+      title: 'Bookmarks list',
+      desc: 'Opens or closes the bookmarks dropdown.',
+    },
+    openBookmarkFolders: {
+      title: 'Bookmark folders',
+      desc: 'Opens or closes the nested bookmark folders organizer.',
+    },
+    openHistory: {
+      title: 'History',
+      desc: 'Opens or closes browsing history.',
+    },
+    openDownloads: {
+      title: 'Downloads',
+      desc: 'Opens or closes the downloads popover.',
+    },
+    openSettings: {
+      title: 'Settings',
+      desc: 'Opens the internal ecs://settings page.',
+    },
+    toggleSplitView: {
+      title: 'Split View',
+      desc: 'Toggles side-by-side split view.',
+    },
+    toggleTabLayout: {
+      title: 'Toggle tab layout',
+      desc: 'Switches between horizontal and vertical tab strips.',
+    },
+  },
 };
 
 export function getShellStrings(locale: LocaleCode): ShellStrings {

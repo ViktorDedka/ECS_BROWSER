@@ -629,3 +629,27 @@ html[data-density="compact"] .ecs-settings-card {
   padding: 0.85rem;
 }
 
+
+/* Frameless window dragging: empty chrome areas drag the window, controls stay clickable */
+.ecs-drag-region {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.ecs-drag-region button,
+.ecs-drag-region input,
+.ecs-drag-region textarea,
+.ecs-drag-region select,
+.ecs-drag-region a,
+.ecs-drag-region form,
+.ecs-drag-region [role="button"],
+.ecs-drag-region [role="tab"],
+.ecs-drag-region [role="option"],
+.ecs-drag-region [role="menu"],
+.ecs-drag-region [role="menuitem"],
+.ecs-drag-region [role="menuitemradio"],
+.ecs-drag-region [draggable="true"],
+.ecs-drag-region .pixel-popover {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}

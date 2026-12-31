@@ -634,7 +634,10 @@ export function ChromePopovers({
               className="ecs-bare-input w-full border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478] focus:border-[#B00203]"
             />
           </div>
-          <div className="pixel-scroll max-h-[300px] overflow-y-auto p-1.5">
+          <div
+            data-testid="bookmarks-scroll-list"
+            className="pixel-scroll max-h-[300px] overflow-y-auto p-1.5"
+          >
             {bookmarkFolders.length > 0 && !q && (
               <div className="flex flex-wrap items-center gap-3 px-2.5 pb-1.5 pt-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#8C8478]">
                 {bookmarkFolders.slice(0, 6).map((folder) => (

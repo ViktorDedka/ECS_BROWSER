@@ -213,6 +213,18 @@ export function TabStrip({
     null,
   );
   const [hoveredTabId, setHoveredTabId] = useState<string | null>(null);
+  const tabListRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const listEl = tabListRef.current;
+    if (!listEl) return;
+    const escaped =
+      typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(activeTabId)
+        : activeTabId;
+    const activeEl = listEl.querySelector<HTMLElement>(`[data-tab-item-id="${escaped}"]`);
+    activeEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTabId]);
 
   return (
     <div
@@ -255,6 +267,7 @@ export function TabStrip({
 
       {/* Sharp terminal tab strip */}
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label={t.browserTabs}
         className="relative z-10 flex h-full min-w-0 flex-1 items-end overflow-x-auto no-scrollbar pl-1"
@@ -284,6 +297,7 @@ export function TabStrip({
           return (
             <div
               key={tab.id}
+              data-tab-item-id={tab.id}
               draggable
               onDragStart={(e) => {
                 draggedTabIdRef.current = tab.id;

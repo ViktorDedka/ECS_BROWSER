@@ -60,6 +60,45 @@ export interface MenuItemsConfig {
   downloads: boolean;
 }
 
+export type KeybindingGroup = 'wheel' | 'tabs' | 'navigation' | 'tools';
+export type KeybindingKind = 'keyboard' | 'wheel';
+
+export type KeybindingActionId =
+  | 'scrollBookmarksWheel'
+  | 'zoomPageWheel'
+  | 'cycleTabsWheel'
+  | 'newTab'
+  | 'closeTab'
+  | 'duplicateTab'
+  | 'nextTab'
+  | 'prevTab'
+  | 'togglePin'
+  | 'toggleMute'
+  | 'sleepActiveTab'
+  | 'goBack'
+  | 'goForward'
+  | 'reload'
+  | 'focusAddress'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'zoomReset'
+  | 'commandPalette'
+  | 'findInPage'
+  | 'toggleBookmark'
+  | 'openBookmarks'
+  | 'openBookmarkFolders'
+  | 'openHistory'
+  | 'openDownloads'
+  | 'openSettings'
+  | 'toggleSplitView'
+  | 'toggleTabLayout';
+
+export interface KeybindingEntry {
+  id: KeybindingActionId;
+  combo: string;
+  enabled: boolean;
+}
+
 export interface BrowserSettings {
   reduceMotion: boolean;
   crtEffects: boolean;
@@ -86,6 +125,8 @@ export interface BrowserSettings {
   confirmCloseMultipleTabs: boolean;
   autoCheckUpdates: boolean;
   customSearchEngines: SearchEngineOption[];
+  keybindings: KeybindingEntry[];
+  keybindingsVersion?: number;
 }
 
 export type UpdateStatus =

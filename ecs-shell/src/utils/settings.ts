@@ -12,6 +12,11 @@ import type {
   TabLayout,
   ThemePresetId,
 } from '../types/browser';
+import {
+  DEFAULT_KEYBINDINGS,
+  KEYBINDINGS_SCHEMA_VERSION,
+  sanitizeKeybindings,
+} from './keybindings';
 
 export const SETTINGS_STORAGE_KEY = 'ecs-shell-settings';
 export const EXPORT_SCHEMA_VERSION = 1;
@@ -118,6 +123,8 @@ export const DEFAULT_BROWSER_SETTINGS: BrowserSettings = {
   confirmCloseMultipleTabs: true,
   autoCheckUpdates: true,
   customSearchEngines: [],
+  keybindings: DEFAULT_KEYBINDINGS,
+  keybindingsVersion: KEYBINDINGS_SCHEMA_VERSION,
 };
 
 const VALID_THEMES = new Set<ThemePresetId>(['crimson', 'phosphor', 'amber', 'ice', 'minimal']);
@@ -314,6 +321,8 @@ export function sanitizeBrowserSettings(raw: unknown): BrowserSettings {
     confirmCloseMultipleTabs: bool(src.confirmCloseMultipleTabs, true),
     autoCheckUpdates: bool(src.autoCheckUpdates, true),
     customSearchEngines: sanitizeCustomEngines(src.customSearchEngines),
+    keybindings: sanitizeKeybindings(src.keybindings, src.keybindingsVersion),
+    keybindingsVersion: KEYBINDINGS_SCHEMA_VERSION,
   };
 }
 

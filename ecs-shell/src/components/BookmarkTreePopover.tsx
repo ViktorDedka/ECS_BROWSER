@@ -34,6 +34,7 @@ import { FaviconIcon } from './FaviconIcon';
 
 interface BookmarkTreePopoverProps {
   tabLayout: TabLayout;
+  verticalTabWidth?: number;
   locale: LocaleCode;
   openBookmarksInNewTab: boolean;
   activeTab: BrowserTab;
@@ -67,6 +68,7 @@ type DragPayload =
 
 export function BookmarkTreePopover({
   tabLayout,
+  verticalTabWidth = 258,
   locale,
   openBookmarksInNewTab,
   activeTab,
@@ -711,9 +713,10 @@ export function BookmarkTreePopover({
         e.preventDefault();
         handleDrop(e, undefined);
       }}
+      style={tabLayout === 'vertical' ? { left: `${verticalTabWidth + 6}px` } : undefined}
       className={`pixel-popover ecs-popover-enter fixed z-50 flex w-[384px] max-w-[calc(100vw-24px)] flex-col overflow-hidden text-[#F4ECDC] ${
         tabLayout === 'vertical'
-          ? 'left-[264px] top-[56px] max-h-[calc(100vh-76px)]'
+          ? 'top-[56px] max-h-[calc(100vh-76px)]'
           : 'right-[88px] top-[90px] max-h-[calc(100vh-110px)]'
       }`}
     >
