@@ -25,7 +25,8 @@
       {
         "provider": "github",
         "owner": "ViktorDedka",
-        "repo": "ECS_BROWSER"
+        "repo": "ECS_BROWSER",
+        "releaseType": "release"
       }
     ],
     "win": {
@@ -42,8 +43,7 @@
       "target": [
         "dmg"
       ]
-    },
-    "releaseType": "release"
+    }
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

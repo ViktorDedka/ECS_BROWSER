@@ -46,7 +46,8 @@
       {
         "provider": "github",
         "owner": "ViktorDedka",
-        "repo": "ECS_BROWSER"
+        "repo": "ECS_BROWSER",
+        "releaseType": "release"
       }
     ],
     "nsis": {
@@ -58,8 +59,7 @@
       "target": [
         "AppImage"
       ]
-    },
-    "releaseType": "release"
+    }
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
