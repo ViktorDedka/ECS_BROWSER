@@ -1,0 +1,631 @@
+@import "tailwindcss";
+
+:root {
+  --ink-0: #070606;
+  --ink-1: #0F0D0C;
+  --ink-2: #1A1715;
+  --ink-line: #2A2522;
+  --header-bg: #0D0708;
+  --header-line: rgba(244, 236, 220, 0.1);
+  --hairline: rgba(244, 236, 220, 0.07);
+
+  --blood: #B00203;
+  --blood-hi: #D10F0C;
+  --blood-text: #FF3B2F;
+  --blood-lo: #6E0102;
+
+  --paper: #F4ECDC;
+  --paper-dim: #CFC6B4;
+  --paper-mute: #8C8478;
+  --paper-track: #DED6C6;
+
+  --wire: #F2C811;
+  --arrow-ice: #B8D8F0;
+  --cta-hover: rgb(106, 21, 38);
+  --menu-hover: rgb(79, 18, 32);
+
+  --font-display: "Press Start 2P", "Silkscreen", monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1.2);
+}
+
+@theme {
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Press Start 2P", "Silkscreen", monospace;
+}
+
+@layer base {
+  html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--ink-0);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    cursor: default;
+  }
+
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--ink-0);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    overflow: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background-color: var(--wire);
+    color: var(--ink-0);
+  }
+
+  a,
+  button,
+  summary,
+  select,
+  [role="tab"],
+  [role="button"],
+  [role="switch"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="option"] {
+    user-select: none;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px dashed var(--wire) !important;
+    outline-offset: 2px;
+  }
+
+  .ecs-bare-input:focus-visible {
+    outline: none !important;
+  }
+}
+
+.font-pixel {
+  font-family: var(--font-display);
+  font-synthesis: none;
+}
+
+/* 8-bit stepped pixel buttons (border-radius: 0) */
+.pixel-btn {
+  border-radius: 0;
+  clip-path: polygon(
+    0 4px, 4px 4px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+}
+
+.pixel-btn-sm {
+  border-radius: 0;
+  clip-path: polygon(
+    0 2px, 2px 2px, 2px 0,
+    calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px,
+    100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%,
+    2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)
+  );
+}
+
+/* Hard offset terminal popover shadow — zero soft blur */
+.pixel-popover {
+  background-color: rgba(13, 7, 8, 0.96);
+  border: 1px solid rgba(244, 236, 220, 0.16);
+  box-shadow: 6px 6px 0 0 var(--blood-lo);
+  border-radius: 0;
+}
+
+/* Crisp vertical CRT scanlines */
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.28) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* Smooth tab strip horizontal scroll without visible scrollbar clutter */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Hard pixel loading sweep flush against Row 2 bottom edge */
+@keyframes ecs-load-sweep {
+  0% {
+    transform: translateX(-100%) scaleX(0.32);
+  }
+  50% {
+    transform: translateX(40%) scaleX(0.5);
+  }
+  100% {
+    transform: translateX(260%) scaleX(0.32);
+  }
+}
+
+.ecs-progress-bar {
+  animation: ecs-load-sweep 0.9s var(--ease-out) infinite;
+  transform-origin: left center;
+}
+
+/* Clip-path wipe reveal for popovers & menus (extra margin preserves hard 6px 6px offset shadow) */
+@keyframes ecs-popover-wipe {
+  from {
+    clip-path: inset(-8px -12px 100% -8px);
+    opacity: 0.9;
+  }
+  to {
+    clip-path: inset(-8px -12px -12px -8px);
+    opacity: 1;
+  }
+}
+
+.ecs-popover-enter {
+  animation: ecs-popover-wipe 240ms var(--ease-out);
+}
+
+/* Subtle custom dark scrollbar inside popovers (vertical-only, never horizontal) */
+.pixel-scroll {
+  overflow-x: hidden;
+}
+.pixel-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 0;
+}
+.pixel-scroll::-webkit-scrollbar:horizontal {
+  display: none;
+  height: 0;
+}
+.pixel-scroll::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+.pixel-scroll::-webkit-scrollbar-track {
+  background: var(--ink-0);
+}
+.pixel-scroll::-webkit-scrollbar-thumb {
+  background: var(--ink-line);
+}
+.pixel-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--blood);
+}
+
+/* Smooth folder expand/collapse accordion */
+.ecs-folder-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    grid-template-rows 220ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.ecs-folder-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ecs-folder-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Tactile micro-animations for chrome buttons & icons */
+.ecs-btn-anim {
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+.ecs-btn-anim:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.ecs-x-spin > svg,
+.ecs-plus-spin > svg,
+.ecs-folder-nudge > svg,
+.ecs-reload-nudge > svg,
+.ecs-arrow-left > svg,
+.ecs-arrow-right > svg,
+.ecs-icon-pop > svg,
+.ecs-trash-wiggle > svg {
+  transition: transform 220ms var(--ease-out);
+  transform-origin: center;
+}
+
+.ecs-x-spin:hover:not(:disabled) > svg {
+  transform: rotate(90deg) scale(1.06);
+}
+
+.ecs-plus-spin:hover:not(:disabled) > svg {
+  transform: rotate(90deg) scale(1.1);
+}
+
+.ecs-plus-spin:active:not(:disabled) > svg {
+  transform: rotate(90deg) scale(0.92);
+}
+
+.ecs-folder-nudge:hover:not(:disabled) > svg {
+  transform: translateY(-1px) rotate(-5deg) scale(1.09);
+}
+
+.ecs-reload-nudge:hover:not(:disabled) > svg {
+  transform: rotate(120deg);
+}
+
+.ecs-arrow-left:hover:not(:disabled) > svg {
+  transform: translateX(-2px);
+}
+
+.ecs-arrow-right:hover:not(:disabled) > svg {
+  transform: translateX(2px);
+}
+
+.ecs-icon-pop:hover:not(:disabled) > svg {
+  transform: scale(1.12);
+}
+
+.ecs-trash-wiggle:hover:not(:disabled) > svg {
+  transform: translateY(-0.5px) rotate(-8deg) scale(1.08);
+}
+
+/* Subtle row hover lift inside vertical list & menus */
+.ecs-row-anim {
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+.ecs-row-anim:active {
+  transform: scale(0.985);
+}
+
+/* Signature animated menu row (context menu, profile menu, main menu, popovers) */
+.ecs-menu-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  transition:
+    background-color 170ms var(--ease-out),
+    color 170ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.ecs-menu-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 2px;
+  background-color: var(--blood-hi);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 180ms var(--ease-out);
+}
+
+.ecs-menu-row:hover {
+  background-color: var(--menu-hover);
+  color: var(--paper);
+  transform: translateX(3px);
+}
+
+.ecs-menu-row:hover::before {
+  transform: scaleY(1);
+}
+
+.ecs-menu-row:active {
+  transform: translateX(2px) scale(0.975);
+}
+
+.ecs-menu-row svg {
+  transition:
+    transform 220ms var(--ease-out),
+    color 180ms var(--ease-out);
+  transform-origin: center;
+}
+
+.ecs-menu-row:hover svg {
+  color: var(--blood-text);
+}
+
+.ecs-mi-reload:hover svg {
+  transform: rotate(120deg);
+}
+
+.ecs-mi-x:hover svg {
+  transform: rotate(90deg) scale(1.14);
+}
+
+.ecs-mi-plus:hover svg {
+  transform: rotate(90deg) scale(1.14);
+}
+
+.ecs-mi-pin:hover svg {
+  transform: rotate(-22deg) scale(1.12);
+}
+
+.ecs-mi-copy:hover svg {
+  transform: translate(1px, -1px) scale(1.12);
+}
+
+.ecs-mi-down:hover svg {
+  transform: translateY(1.5px) scale(1.08);
+}
+
+.ecs-mi-upright:hover svg {
+  transform: translate(2px, -2px) scale(1.1);
+}
+
+.ecs-mi-globe:hover svg {
+  transform: rotate(28deg) scale(1.12);
+}
+
+.ecs-mi-trash:hover svg {
+  transform: translateY(-0.5px) rotate(-10deg) scale(1.1);
+}
+
+.ecs-mi-pop:hover svg {
+  transform: scale(1.14);
+}
+
+.ecs-mi-slide:hover svg {
+  transform: translateX(1.5px) scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecs-progress-bar,
+  .ecs-popover-enter {
+    animation: none;
+  }
+  .ecs-folder-collapse,
+  .ecs-btn-anim,
+  .ecs-row-anim,
+  .ecs-menu-row,
+  .ecs-menu-row::before,
+  .ecs-menu-row svg,
+  .ecs-x-spin > svg,
+  .ecs-plus-spin > svg,
+  .ecs-folder-nudge > svg,
+  .ecs-reload-nudge > svg,
+  .ecs-arrow-left > svg,
+  .ecs-arrow-right > svg,
+  .ecs-icon-pop > svg,
+  .ecs-trash-wiggle > svg {
+    transition: none;
+  }
+}
+
+/* ===========================
+   Theme Presets (data-theme)
+   =========================== */
+html[data-theme="phosphor"] {
+  --ink-0: #040905;
+  --ink-1: #071009;
+  --ink-2: #0D1B10;
+  --ink-line: #1C3522;
+  --header-bg: #050C07;
+  --header-line: rgba(228, 251, 233, 0.11);
+  --hairline: rgba(228, 251, 233, 0.08);
+  --blood: #00A84F;
+  --blood-hi: #00CC5F;
+  --blood-text: #4CFF8F;
+  --blood-lo: #005C2B;
+  --paper: #E4FBE9;
+  --paper-dim: #A6D4B1;
+  --paper-mute: #659170;
+  --menu-hover: rgb(11, 56, 28);
+  --cta-hover: rgb(16, 78, 39);
+}
+
+html[data-theme="amber"] {
+  --ink-0: #0A0703;
+  --ink-1: #120C06;
+  --ink-2: #1E150B;
+  --ink-line: #362614;
+  --header-bg: #100B05;
+  --header-line: rgba(251, 238, 219, 0.11);
+  --hairline: rgba(251, 238, 219, 0.08);
+  --blood: #D97706;
+  --blood-hi: #F59E0B;
+  --blood-text: #FBBF24;
+  --blood-lo: #78350F;
+  --paper: #FBEEDB;
+  --paper-dim: #D4BFA0;
+  --paper-mute: #967E5C;
+  --menu-hover: rgb(62, 36, 12);
+  --cta-hover: rgb(88, 50, 14);
+}
+
+html[data-theme="ice"] {
+  --ink-0: #060A10;
+  --ink-1: #0B121C;
+  --ink-2: #131E2E;
+  --ink-line: #23334B;
+  --header-bg: #080E17;
+  --header-line: rgba(230, 240, 250, 0.11);
+  --hairline: rgba(230, 240, 250, 0.08);
+  --blood: #2563EB;
+  --blood-hi: #3B82F6;
+  --blood-text: #60A5FA;
+  --blood-lo: #1E3A8A;
+  --paper: #E6F0FA;
+  --paper-dim: #B2C7DF;
+  --paper-mute: #6E87A3;
+  --menu-hover: rgb(22, 42, 74);
+  --cta-hover: rgb(28, 56, 98);
+}
+
+html[data-theme="minimal"] {
+  --ink-0: #0B0B0C;
+  --ink-1: #121214;
+  --ink-2: #1C1C20;
+  --ink-line: #2D2D33;
+  --header-bg: #0F0F11;
+  --header-line: rgba(242, 242, 243, 0.1);
+  --hairline: rgba(242, 242, 243, 0.07);
+  --blood: #52525B;
+  --blood-hi: #71717A;
+  --blood-text: #D4D4D8;
+  --blood-lo: #27272A;
+  --paper: #F2F2F3;
+  --paper-dim: #C4C4C9;
+  --paper-mute: #80808A;
+  --menu-hover: rgb(40, 40, 46);
+  --cta-hover: rgb(56, 56, 64);
+}
+
+/* Bind shared hex utility classes to CSS variables so themes & custom accents recolor the entire shell */
+html[data-theme-active="true"] .pixel-popover {
+  background-color: var(--header-bg);
+  border-color: var(--header-line);
+  box-shadow: 6px 6px 0 0 var(--blood-lo);
+}
+
+html[data-theme-active="true"] .bg-\[\#070606\],
+html[data-theme-active="true"] .bg-\[\#070606\]\/90 {
+  background-color: var(--ink-0);
+}
+html[data-theme-active="true"] .bg-\[\#0D0708\],
+html[data-theme-active="true"] .bg-\[\#0D0708\]\/95,
+html[data-theme-active="true"] .bg-\[\#0D0708\]\/90,
+html[data-theme-active="true"] .bg-\[\#0D0708\]\/50 {
+  background-color: var(--header-bg);
+}
+html[data-theme-active="true"] .bg-\[\#0F0D0C\] {
+  background-color: var(--ink-1);
+}
+html[data-theme-active="true"] .bg-\[\#1A1715\] {
+  background-color: var(--ink-2);
+}
+html[data-theme-active="true"] .border-\[\#2A2522\] {
+  border-color: var(--ink-line);
+}
+html[data-theme-active="true"] .bg-\[\#B00203\],
+html[data-theme-active="true"] .hover\:bg-\[\#B00203\]:hover {
+  background-color: var(--blood);
+}
+html[data-theme-active="true"] .bg-\[\#D10F0C\] {
+  background-color: var(--blood-hi);
+}
+html[data-theme-active="true"] .border-\[\#B00203\],
+html[data-theme-active="true"] .hover\:border-\[\#B00203\]:hover,
+html[data-theme-active="true"] .focus\:border-\[\#B00203\]:focus,
+html[data-theme-active="true"] .focus-within\:border-\[\#B00203\]:focus-within {
+  border-color: var(--blood);
+}
+html[data-theme-active="true"] .text-\[\#FF3B2F\] {
+  color: var(--blood-text);
+}
+html[data-theme-active="true"] .text-\[\#F4ECDC\],
+html[data-theme-active="true"] .hover\:text-\[\#F4ECDC\]:hover {
+  color: var(--paper);
+}
+html[data-theme-active="true"] .bg-\[\#F4ECDC\] {
+  background-color: var(--paper);
+}
+html[data-theme-active="true"] .text-\[\#070606\] {
+  color: var(--ink-0);
+}
+html[data-theme-active="true"] .text-\[\#CFC6B4\] {
+  color: var(--paper-dim);
+}
+html[data-theme-active="true"] .text-\[\#8C8478\] {
+  color: var(--paper-mute);
+}
+html[data-theme-active="true"] .bg-\[rgb\(79\,18\,32\)\],
+html[data-theme-active="true"] .hover\:bg-\[rgb\(79\,18\,32\)\]:hover,
+html[data-theme-active="true"] .hover\:bg-\[rgb\(79\,18\,32\)\]\/45:hover,
+html[data-theme-active="true"] .hover\:bg-\[rgb\(79\,18\,32\)\]\/40:hover {
+  background-color: var(--menu-hover);
+}
+html[data-theme-active="true"] .hover\:bg-\[rgb\(106\,21\,38\)\]:hover {
+  background-color: var(--cta-hover);
+}
+html[data-theme-active="true"] .shadow-\[6px_6px_0_0_\#6E0102\] {
+  box-shadow: 6px 6px 0 0 var(--blood-lo);
+}
+html[data-theme-active="true"] .shadow-\[4px_4px_0_0_\#6E0102\] {
+  box-shadow: 4px 4px 0 0 var(--blood-lo);
+}
+
+/* Global Disable Animations toggle (Performance setting) */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion="true"] .ecs-menu-row:hover,
+html[data-reduce-motion="true"] .ecs-btn-anim:active,
+html[data-reduce-motion="true"] .ecs-row-anim:active,
+html[data-reduce-motion="true"] .ecs-x-spin:hover > svg,
+html[data-reduce-motion="true"] .ecs-plus-spin:hover > svg,
+html[data-reduce-motion="true"] .ecs-folder-nudge:hover > svg,
+html[data-reduce-motion="true"] .ecs-reload-nudge:hover > svg,
+html[data-reduce-motion="true"] .ecs-arrow-left:hover > svg,
+html[data-reduce-motion="true"] .ecs-arrow-right:hover > svg,
+html[data-reduce-motion="true"] .ecs-icon-pop:hover > svg,
+html[data-reduce-motion="true"] .ecs-trash-wiggle:hover > svg {
+  transform: none !important;
+}
+
+/* Global Disable CRT Effects & hard shadows toggle */
+html[data-crt-effects="false"] .crt-scanlines {
+  background-image: none !important;
+}
+
+html[data-crt-effects="false"] .pixel-popover,
+html[data-crt-effects="false"] .shadow-\[6px_6px_0_0_\#6E0102\],
+html[data-crt-effects="false"] .shadow-\[4px_4px_0_0_\#6E0102\] {
+  box-shadow: none !important;
+}
+
+html[data-crt-effects="false"] [data-testid="ecs-ambient-backdrop"] {
+  opacity: 0 !important;
+}
+
+/* Compact UI density */
+html[data-density="compact"] .ecs-menu-row {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+  font-size: 11px;
+}
+
+html[data-density="compact"] [data-testid="bookmark-tree-popover"] {
+  width: 344px;
+}
+
+html[data-density="compact"] .ecs-settings-card {
+  padding: 0.85rem;
+}
+

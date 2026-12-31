@@ -1,0 +1,51 @@
+name: Release ECS Shell
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ecs-shell/package-lock.json
+
+      - name: Install core dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Install shell dependencies
+        run: npm ci --legacy-peer-deps --prefix ecs-shell
+
+      - name: Build renderer bundle
+        run: npm --prefix ecs-shell run build
+
+      - name: Copy shell bundle to core
+        shell: bash
+        run: |
+          rm -rf dist
+          cp -r ecs-shell/dist dist
+          cp ecs-shell/main.js ecs-shell/preload.js .
+
+      - name: Build & publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --publish always

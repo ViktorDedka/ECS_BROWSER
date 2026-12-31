@@ -1,0 +1,6 @@
+{
+  "name": "ECS Shell",
+  "description": "High-fidelity dark desktop Electron browser chrome interface featuring a two-row 92px tab strip and navigation toolbar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

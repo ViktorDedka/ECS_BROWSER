@@ -1,0 +1,66 @@
+{
+  "name": "ecs-shell",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:shell": "vite build --base ./",
+    "dist:win": "electron-builder --win nsis --x64 -c.electronDist=/tmp/opencode/ecs-win",
+    "dist:release": "electron-builder --publish always"
+  },
+  "devDependencies": {
+    "electron": "https://github.com/castlabs/electron-releases#v45.5.0+wvcus",
+    "electron-builder": "^26.18.0"
+  },
+  "description": "ECS Shell browser",
+  "author": "ECS",
+  "build": {
+    "appId": "com.ecs.shell",
+    "productName": "ECS Shell",
+    "asar": true,
+    "electronVersion": "45.5.0",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "ECS-Shell-Test.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ViktorDedka",
+        "repo": "ECS_BROWSER"
+      }
+    ],
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "ECS-Shell-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
