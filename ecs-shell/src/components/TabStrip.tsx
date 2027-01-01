@@ -46,146 +46,6 @@ interface TabStripProps {
   onCloseWindow: () => void;
 }
 
-function parseCssColor(raw: string, fallback: [number, number, number]): [number, number, number] {
-  const value = raw.trim();
-  if (value.startsWith('#')) {
-    const hex = value.slice(1);
-    if (hex.length === 3) {
-      return [
-        parseInt(hex[0] + hex[0], 16),
-        parseInt(hex[1] + hex[1], 16),
-        parseInt(hex[2] + hex[2], 16),
-      ];
-    }
-    if (hex.length === 6) {
-      return [
-        parseInt(hex.slice(0, 2), 16),
-        parseInt(hex.slice(2, 4), 16),
-        parseInt(hex.slice(4, 6), 16),
-      ];
-    }
-  }
-  const rgbMatch = value.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-  if (rgbMatch) {
-    return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])];
-  }
-  return fallback;
-}
-
-/**
- * Low-res 52x2 pixelated canvas stretching across Row 1 for subtle
- * slow-shimmering CRT interference stripes matched to the active theme.
- */
-function HeaderNoiseCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = 52;
-    const h = 2;
-    const root = document.documentElement;
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    let baseColor: [number, number, number] = [13, 7, 8];
-    let peakColor: [number, number, number] = [57, 12, 17];
-    let effectsEnabled = true;
-    let reduceMotion = prefersReduced;
-
-    const syncTheme = () => {
-      const styles = window.getComputedStyle(root);
-      baseColor = parseCssColor(styles.getPropertyValue('--bg-chrome'), [13, 7, 8]);
-      const accent = parseCssColor(styles.getPropertyValue('--blood'), [176, 2, 3]);
-      peakColor = [
-        Math.round(baseColor[0] * 0.74 + accent[0] * 0.26),
-        Math.round(baseColor[1] * 0.74 + accent[1] * 0.26),
-        Math.round(baseColor[2] * 0.74 + accent[2] * 0.26),
-      ];
-      effectsEnabled = root.dataset.crtEffects !== 'false';
-      reduceMotion = prefersReduced || root.dataset.reduceMotion === 'true';
-    };
-
-    const drawFrame = (t: number) => {
-      if (!effectsEnabled) {
-        ctx.clearRect(0, 0, w, h);
-        return;
-      }
-      for (let x = 0; x < w; x++) {
-        for (let y = 0; y < h; y++) {
-          const wave =
-            Math.sin(x * 0.42 + t * 0.0009 + y * 1.7) * 0.5 +
-            Math.sin(x * 1.13 - t * 0.0006 + y * 0.8) * 0.5;
-          const intensity = Math.max(0, (wave + 1) * 0.5);
-          const r = Math.round(baseColor[0] + (peakColor[0] - baseColor[0]) * intensity);
-          const g = Math.round(baseColor[1] + (peakColor[1] - baseColor[1]) * intensity);
-          const b = Math.round(baseColor[2] + (peakColor[2] - baseColor[2]) * intensity);
-          ctx.fillStyle = `rgb(${r},${g},${b})`;
-          ctx.fillRect(x, y, 1, 1);
-        }
-      }
-    };
-
-    syncTheme();
-    drawFrame(0);
-
-    let rafId = 0;
-    let lastDraw = 0;
-    const stopLoop = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
-    const startLoop = () => {
-      if (rafId || reduceMotion || !effectsEnabled) return;
-      const loop = (now: number) => {
-        if (now - lastDraw >= 110) {
-          drawFrame(now);
-          lastDraw = now;
-        }
-        rafId = window.requestAnimationFrame(loop);
-      };
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    const observer = new MutationObserver(() => {
-      syncTheme();
-      drawFrame(lastDraw);
-      if (reduceMotion || !effectsEnabled) {
-        stopLoop();
-      } else {
-        startLoop();
-      }
-    });
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ['data-theme', 'data-crt-effects', 'data-reduce-motion', 'style'],
-    });
-
-    startLoop();
-    return () => {
-      observer.disconnect();
-      stopLoop();
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      width={52}
-      height={2}
-      aria-hidden="true"
-      style={{ imageRendering: 'pixelated' }}
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
-    />
-  );
-}
-
 export function TabStrip({
   tabs,
   activeTabId,
@@ -229,48 +89,38 @@ export function TabStrip({
   return (
     <div
       data-testid="tab-strip"
-      className="relative flex h-[42px] w-full items-end overflow-hidden border-b border-[rgba(244,236,220,0.08)] bg-[#0D0708] select-none"
+      className="relative flex h-[40px] w-full items-center overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-chrome)] select-none"
     >
-      <HeaderNoiseCanvas />
-
-      {/* Left pixel-terminal brand lockup */}
-      <div className="relative z-10 flex h-[34px] shrink-0 items-center pl-2.5 pr-2">
+      {/* Left minimalist brand button */}
+      <div className="flex h-full shrink-0 items-center pl-2.5 pr-1.5">
         <button
           type="button"
           onClick={() => onTogglePopover(activePopover === 'about' ? null : 'about')}
           aria-label={t.aboutEcsShell}
           aria-expanded={activePopover === 'about'}
-          className={`pixel-btn-sm flex h-[28px] items-center gap-1.5 px-2.5 transition-colors whitespace-nowrap shrink-0 ${
+          className={`ecs-btn-anim flex h-[28px] shrink-0 items-center gap-1.5 rounded-[7px] px-2.5 whitespace-nowrap ${
             activePopover === 'about'
-              ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
-              : 'text-[#F4ECDC] hover:bg-[rgb(79,18,32)]'
+              ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+              : 'text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
           }`}
         >
-          <span
-            className="font-pixel text-[11px] uppercase leading-none tracking-[0.04em]"
-            style={{ textShadow: '2px 2px 0 var(--blood)' }}
-          >
+          <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+          <span className="text-[13px] font-semibold leading-none tracking-[-0.015em]">
             ECS
-          </span>
-          <span
-            aria-hidden="true"
-            className="inline-flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#B00203] font-mono text-[6.5px] font-bold leading-none text-[#F4ECDC]"
-          >
-            ®
           </span>
         </button>
         <div
-          className="ml-2 h-[16px] w-px bg-[rgba(244,236,220,0.14)]"
+          className="ml-1.5 h-[14px] w-px bg-[var(--border-subtle)]"
           aria-hidden="true"
         />
       </div>
 
-      {/* Sharp terminal tab strip */}
+      {/* Horizontal tab strip */}
       <div
         ref={tabListRef}
         role="tablist"
         aria-label={t.browserTabs}
-        className="relative z-10 flex h-full min-w-0 flex-1 items-end overflow-x-auto no-scrollbar pl-1"
+        className="flex h-full min-w-0 flex-1 items-center gap-0.5 overflow-x-auto no-scrollbar px-1"
       >
         {tabs.map((tab, index) => {
           const isActive = tab.id === activeTabId;
@@ -367,31 +217,33 @@ export function TabStrip({
               onMouseEnter={() => setHoveredTabId(tab.id)}
               onMouseLeave={() => setHoveredTabId((prev) => (prev === tab.id ? null : prev))}
               onContextMenu={(e) => onTabContextMenu(e, tab.id)}
-              className={`group relative flex h-[34px] items-center transition-colors duration-100 ${
+              className={`group relative flex h-[30px] items-center rounded-[7px] transition-colors duration-150 ${
                 tab.pinned
-                  ? 'w-[40px] shrink-0 justify-center mr-1'
+                  ? 'w-[34px] shrink-0 justify-center'
                   : isActive
-                    ? 'min-w-[164px] max-w-[278px] flex-[1.38]'
-                    : 'min-w-[104px] max-w-[208px] flex-1'
+                    ? 'min-w-[160px] max-w-[260px] flex-[1.32]'
+                    : 'min-w-[100px] max-w-[200px] flex-1'
               } ${
                 isDragSplit
-                  ? 'z-30 border border-[#FF3B2F] bg-[rgb(79,18,32)] text-[#F4ECDC]'
+                  ? 'z-30 border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                   : isActive
-                    ? 'z-20 border-l border-r border-t border-[#2A2522] bg-[#0F0D0C] text-[#F4ECDC] -mb-px h-[35px]'
-                    : 'z-10 border-t border-transparent text-[#CFC6B4] hover:bg-[rgb(79,18,32)]/85 hover:text-[#F4ECDC]'
+                    ? 'z-20 border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                    : isSplitMember
+                      ? 'z-10 border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                      : 'z-10 border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
               {/* Reorder edge indicator */}
               {isDragBefore && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-[-1px] z-30 w-[2px] bg-[#F2C811]"
+                  className="pointer-events-none absolute inset-y-[4px] left-[-2px] z-30 w-[2px] rounded-full bg-[var(--accent)]"
                 />
               )}
               {isDragAfter && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-[-1px] z-30 w-[2px] bg-[#F2C811]"
+                  className="pointer-events-none absolute inset-y-[4px] right-[-2px] z-30 w-[2px] rounded-full bg-[var(--accent)]"
                 />
               )}
 
@@ -400,26 +252,18 @@ export function TabStrip({
                 <span
                   aria-hidden="true"
                   data-testid={`tab-split-drop-hint-${tab.id}`}
-                  className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center gap-1.5 bg-[rgb(79,18,32)]/95 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#F4ECDC]"
+                  className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center gap-1.5 rounded-[6px] bg-[var(--accent-soft)] text-[11.5px] font-medium text-[var(--text-primary)]"
                 >
-                  <Columns2 className="h-3.5 w-3.5 text-[#FF3B2F]" strokeWidth={2.2} />
+                  <Columns2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
                   {!tab.pinned && <span>{t.splitShort}</span>}
                 </span>
               )}
 
-              {/* Razor-sharp crimson accent rail across the top edge of active tab */}
-              {isActive && !isDragSplit && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-[-1px] top-[-1px] h-[2px] bg-[#B00203]"
-                />
-              )}
-
-              {/* Subtle crimson bar marking Split View partner tab */}
+              {/* Subtle bottom accent indicator for split partner tab */}
               {isSplitMember && !isActive && !isDragSplit && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#B00203]/75"
+                  className="pointer-events-none absolute inset-x-2.5 bottom-[1px] h-[1.5px] rounded-full bg-[var(--accent)]/60"
                 />
               )}
 
@@ -455,24 +299,24 @@ export function TabStrip({
                   }`}
                 >
                   {tab.isLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF3B2F]" strokeWidth={2.2} />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" strokeWidth={1.7} />
                   ) : (
                     <FaviconIcon
                       favicon={tab.favicon}
                       faviconUrl={tab.faviconUrl}
-                      className="h-[13.5px] w-[13.5px]"
+                      className="h-[14px] w-[14px]"
                     />
                   )}
                 </span>
 
                 {!tab.pinned && (
                   <span
-                    className={`min-w-0 flex-1 truncate text-left font-mono text-[11.5px] tracking-[0.01em] leading-none ${
+                    className={`min-w-0 flex-1 truncate text-left text-[13px] leading-none ${
                       isActive
-                        ? 'font-bold text-[#F4ECDC]'
+                        ? 'font-medium text-[var(--text-primary)]'
                         : isSleeping
-                          ? 'font-normal text-[#8C8478] group-hover:text-[#CFC6B4]'
-                          : 'font-normal text-[#CFC6B4] group-hover:text-[#F4ECDC]'
+                          ? 'font-normal text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'
+                          : 'font-normal text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {tabTitle}
@@ -483,8 +327,8 @@ export function TabStrip({
                   <Moon
                     aria-hidden="true"
                     data-testid={`tab-sleep-icon-${tab.id}`}
-                    className="h-3 w-3 shrink-0 text-[#8C8478] group-hover:hidden"
-                    strokeWidth={2}
+                    className="h-3 w-3 shrink-0 text-[var(--text-muted)] group-hover:hidden"
+                    strokeWidth={1.5}
                   />
                 )}
               </button>
@@ -499,14 +343,14 @@ export function TabStrip({
                   }}
                   aria-label={tab.muted ? `${t.unmuteTab}: ${tabTitle}` : `${t.muteTab}: ${tabTitle}`}
                   title={tab.muted ? t.unmuteTab : t.muteTab}
-                  className={`ecs-btn-anim ecs-icon-pop absolute top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] shrink-0 items-center justify-center hover:bg-[#B00203] hover:text-[#F4ECDC] ${
-                    isActive ? 'right-[25px]' : 'right-[6px] group-hover:right-[25px]'
-                  } ${tab.muted ? 'text-[#8C8478]' : 'text-[#FF3B2F]'}`}
+                  className={`ecs-btn-anim absolute top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[5px] hover:bg-[var(--bg-hover)] ${
+                    isActive ? 'right-[25px]' : 'right-[5px] group-hover:right-[25px]'
+                  } ${tab.muted ? 'text-[var(--text-muted)] hover:text-[var(--text-primary)]' : 'text-[var(--accent)]'}`}
                 >
                   {tab.muted ? (
-                    <VolumeX className="h-3 w-3" strokeWidth={2.1} />
+                    <VolumeX className="h-3.5 w-3.5" strokeWidth={1.5} />
                   ) : (
-                    <Volume2 className="h-3 w-3" strokeWidth={2.1} />
+                    <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                   )}
                 </button>
               )}
@@ -521,68 +365,68 @@ export function TabStrip({
                   }}
                   aria-label={`${t.closeTab}: ${tabTitle}`}
                   title={`${t.closeTab} (Ctrl+W)`}
-                  className={`ecs-btn-anim ecs-x-spin absolute right-[4px] top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] shrink-0 items-center justify-center hover:bg-[#B00203] hover:text-[#F4ECDC] ${
+                  className={`ecs-btn-anim absolute right-[4px] top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${
                     isActive
-                      ? 'text-[#8C8478] opacity-100'
-                      : 'pointer-events-none text-[#8C8478] opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'
+                      ? 'opacity-100'
+                      : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'
                   }`}
                 >
-                  <X className="h-[11.5px] w-[11.5px]" strokeWidth={2.4} />
+                  <X className="h-[13px] w-[13px]" strokeWidth={1.5} />
                 </button>
               )}
 
-              {/* Hairline divider between recessed inactive tabs */}
+              {/* Subtle divider between adjacent inactive tabs */}
               {showRightDivider && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-0 top-1/2 h-[14px] w-px -translate-y-1/2 bg-[rgba(244,236,220,0.1)]"
+                  className="pointer-events-none absolute right-[-2px] top-1/2 h-[14px] w-px -translate-y-1/2 bg-[var(--border-subtle)]"
                 />
               )}
             </div>
           );
         })}
 
-        {/* New tab (+) pixel button */}
-        <div className="flex h-[34px] shrink-0 items-center pl-2 pr-2">
+        {/* Calm new tab (+) button */}
+        <div className="flex shrink-0 items-center pl-1 pr-2">
           <button
             type="button"
             onClick={onNewTab}
             aria-label={t.newTab}
             title={`${t.newTab} (Ctrl+T)`}
-            className="ecs-btn-anim ecs-plus-spin pixel-btn-sm flex h-[24px] w-[24px] items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:border-[#B00203] hover:bg-[#B00203]"
+            className="ecs-btn-anim flex h-[28px] w-[28px] items-center justify-center rounded-[7px] bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <Plus className="h-[13.5px] w-[13.5px]" strokeWidth={2.4} />
+            <Plus className="h-[15px] w-[15px]" strokeWidth={1.6} />
           </button>
         </div>
       </div>
 
-      {/* Right utility: Tab Search + Native Terminal Window Caption Controls */}
-      <div className="relative z-10 flex h-full shrink-0 items-end">
-        <div className="flex h-[34px] items-center pr-1.5">
+      {/* Right utility: Tab Search + Window Controls */}
+      <div className="flex h-full shrink-0 items-center">
+        <div className="flex items-center pr-1.5">
           <button
             type="button"
             onClick={() => onTogglePopover(activePopover === 'tabSearch' ? null : 'tabSearch')}
             aria-label={t.searchOpenTabs}
             aria-expanded={activePopover === 'tabSearch'}
             title={`${t.searchOpenTabs} (Ctrl+Shift+A)`}
-            className={`ecs-btn-anim pixel-btn-sm flex h-[24px] w-[24px] items-center justify-center ${
+            className={`ecs-btn-anim flex h-[28px] w-[28px] items-center justify-center rounded-[7px] ${
               activePopover === 'tabSearch'
-                ? 'bg-[#B00203] text-[#F4ECDC]'
-                : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
             <ChevronDown
-              className={`h-[13.5px] w-[13.5px] transition-transform duration-200 ease-out ${
+              className={`h-[14px] w-[14px] transition-transform duration-150 ${
                 activePopover === 'tabSearch' ? 'rotate-180' : 'rotate-0'
               }`}
-              strokeWidth={2.2}
+              strokeWidth={1.5}
             />
           </button>
         </div>
 
-        {/* Sharp desktop window caption controls */}
+        {/* Calm desktop window caption controls */}
         <div
-          className="flex h-full items-center border-l border-[rgba(244,236,220,0.08)]"
+          className="flex h-full items-center border-l border-[var(--border-subtle)]"
           role="group"
           aria-label={t.windowControls}
         >
@@ -591,21 +435,21 @@ export function TabStrip({
             onClick={onMinimize}
             aria-label={t.minimizeWindow}
             title={t.minimize}
-            className="ecs-btn-anim ecs-icon-pop flex h-full w-[44px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim flex h-full w-[42px] items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <Minus className="h-[13px] w-[13px]" strokeWidth={2} />
+            <Minus className="h-[14px] w-[14px]" strokeWidth={1.5} />
           </button>
           <button
             type="button"
             onClick={onToggleMaximize}
             aria-label={isMaximized ? t.restoreWindow : t.maximizeWindow}
             title={isMaximized ? t.restore : t.maximize}
-            className="ecs-btn-anim ecs-icon-pop flex h-full w-[44px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim flex h-full w-[42px] items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             {isMaximized ? (
-              <Copy className="h-[11px] w-[11px] rotate-90" strokeWidth={2} />
+              <Copy className="h-[11.5px] w-[11.5px] rotate-90" strokeWidth={1.5} />
             ) : (
-              <Square className="h-[11px] w-[11px]" strokeWidth={2} />
+              <Square className="h-[11px] w-[11px]" strokeWidth={1.5} />
             )}
           </button>
           <button
@@ -613,9 +457,9 @@ export function TabStrip({
             onClick={onCloseWindow}
             aria-label={t.closeWindow}
             title={t.close}
-            className="ecs-btn-anim ecs-x-spin flex h-full w-[46px] items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim flex h-full w-[44px] items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--accent)] hover:text-white"
           >
-            <X className="h-[14px] w-[14px]" strokeWidth={2.1} />
+            <X className="h-[14.5px] w-[14.5px]" strokeWidth={1.5} />
           </button>
         </div>
       </div>

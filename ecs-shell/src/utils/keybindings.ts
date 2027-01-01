@@ -14,7 +14,7 @@ export interface KeybindingDefinition {
   defaultEnabled: boolean;
 }
 
-export const KEYBINDINGS_SCHEMA_VERSION = 2;
+export const KEYBINDINGS_SCHEMA_VERSION = 3;
 
 export const KEYBINDING_DEFINITIONS: readonly KeybindingDefinition[] = [
   // Wheel
@@ -179,7 +179,7 @@ export const KEYBINDING_DEFINITIONS: readonly KeybindingDefinition[] = [
     id: 'openBookmarkFolders',
     group: 'tools',
     kind: 'keyboard',
-    defaultCombo: 'Ctrl+Shift+O',
+    defaultCombo: 'Ctrl+B',
     defaultEnabled: true,
   },
   {
@@ -480,9 +480,9 @@ export function sanitizeKeybindings(raw: unknown, schemaVersion?: unknown): Keyb
     return { id: def.id, combo, enabled };
   });
 
-  // One-time migration from v1 (where Alt+Wheel opened bookmarks instead of cycling open tabs)
+  // One-time migrations for legacy untouched defaults
   const version = typeof schemaVersion === 'number' ? schemaVersion : 1;
-  if (version < KEYBINDINGS_SCHEMA_VERSION) {
+  if (version < 2) {
     const bm = result.find((e) => e.id === 'scrollBookmarksWheel');
     const tabs = result.find((e) => e.id === 'cycleTabsWheel');
     if (
@@ -493,6 +493,12 @@ export function sanitizeKeybindings(raw: unknown, schemaVersion?: unknown): Keyb
     ) {
       tabs.combo = 'Alt+Wheel';
       bm.combo = 'Alt+Shift+Wheel';
+    }
+  }
+  if (version < 3) {
+    const folders = result.find((e) => e.id === 'openBookmarkFolders');
+    if (folders && normalizeCombo(folders.combo) === 'Ctrl+Shift+O') {
+      folders.combo = 'Ctrl+B';
     }
   }
 

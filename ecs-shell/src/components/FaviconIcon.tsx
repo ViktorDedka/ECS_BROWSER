@@ -13,15 +13,22 @@ export function EcsBrandMark({ className = 'w-4 h-4' }: { className?: string }) 
     <svg
       viewBox="0 0 20 20"
       fill="none"
-      shapeRendering="crispEdges"
       className={className}
       aria-hidden="true"
     >
-      <rect x="1" y="1" width="18" height="18" fill="#0F0D0C" stroke="#2A2522" strokeWidth="1.5" />
-      <rect x="1" y="1" width="18" height="3" fill="var(--blood)" />
-      <rect x="4" y="8" width="12" height="2" fill="#F4ECDC" />
-      <rect x="4" y="12" width="7" height="2" fill="#F4ECDC" />
-      <rect x="13" y="12" width="3" height="2" fill="var(--blood-text)" />
+      <rect
+        x="1.5"
+        y="1.5"
+        width="17"
+        height="17"
+        rx="5"
+        fill="var(--bg-surface)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.25"
+      />
+      <rect x="5" y="7" width="10" height="1.8" rx="0.9" fill="var(--text-primary)" />
+      <rect x="5" y="11" width="6" height="1.8" rx="0.9" fill="var(--text-secondary)" />
+      <circle cx="13.8" cy="11.9" r="1.5" fill="var(--accent)" />
     </svg>
   );
 }
@@ -35,7 +42,7 @@ export function FaviconIcon({ favicon, faviconUrl, className = 'w-3.5 h-3.5' }: 
         alt=""
         aria-hidden="true"
         onError={() => setFailedUrl(faviconUrl)}
-        className={`${className} shrink-0 object-contain`}
+        className={`${className} shrink-0 rounded-[3px] object-contain`}
       />
     );
   }
@@ -48,27 +55,27 @@ export function FaviconIcon({ favicon, faviconUrl, className = 'w-3.5 h-3.5' }: 
           <ellipse
             cx="10"
             cy="10"
-            rx="8.2"
-            ry="3.4"
+            rx="8"
+            ry="3.3"
             transform="rotate(30 10 10)"
-            stroke="#F4ECDC"
-            strokeWidth="1.35"
+            stroke="var(--text-primary)"
+            strokeWidth="1.3"
           />
           <ellipse
             cx="10"
             cy="10"
-            rx="8.2"
-            ry="3.4"
+            rx="8"
+            ry="3.3"
             transform="rotate(150 10 10)"
-            stroke="#CFC6B4"
-            strokeWidth="1.35"
+            stroke="var(--text-secondary)"
+            strokeWidth="1.3"
           />
-          <circle cx="10" cy="10" r="1.8" fill="#FF3B2F" />
+          <circle cx="10" cy="10" r="1.7" fill="var(--accent)" />
         </svg>
       );
     case 'github':
       return (
-        <svg viewBox="0 0 20 20" fill="currentColor" className={`${className} text-[#F4ECDC]`} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="currentColor" className={`${className} text-[var(--text-primary)]`} aria-hidden="true">
           <path
             fillRule="evenodd"
             clipRule="evenodd"
@@ -78,50 +85,52 @@ export function FaviconIcon({ favicon, faviconUrl, className = 'w-3.5 h-3.5' }: 
       );
     case 'mdn':
       return (
-        <svg viewBox="0 0 20 20" fill="none" shapeRendering="crispEdges" className={className} aria-hidden="true">
-          <rect x="2" y="2" width="16" height="16" fill="#1A1715" stroke="#2A2522" strokeWidth="1" />
-          <path d="M5.5 14L8.5 6H10.1L7.1 14H5.5ZM10.4 14L13.4 6H15L12 14H10.4Z" fill="#F4ECDC" />
+        <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
+          <rect x="2" y="2" width="16" height="16" rx="4" fill="var(--bg-hover)" stroke="var(--border-strong)" strokeWidth="1" />
+          <path d="M5.5 14L8.5 6H10.1L7.1 14H5.5ZM10.4 14L13.4 6H15L12 14H10.4Z" fill="var(--text-primary)" />
         </svg>
       );
     case 'nodejs':
       return (
         <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
           <path
-            d="M10 1.9l7 4.04v8.12l-7 4.04-7-4.04V5.94L10 1.9z"
-            fill="#1A1715"
-            stroke="#CFC6B4"
-            strokeWidth="1.4"
-            strokeLinejoin="miter"
+            d="M10 2l6.9 4v8L10 18l-6.9-4V6L10 2z"
+            fill="var(--bg-hover)"
+            stroke="var(--text-secondary)"
+            strokeWidth="1.25"
+            strokeLinejoin="round"
           />
-          <path d="M7.6 12.6V7.5l4.8 5V7.4" stroke="#FF3B2F" strokeWidth="1.4" strokeLinecap="square" />
+          <path d="M7.6 12.6V7.5l4.8 5V7.4" stroke="var(--accent)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case 'figma':
       return (
-        <svg viewBox="0 0 20 20" fill="none" shapeRendering="crispEdges" className={className} aria-hidden="true">
-          <rect x="5" y="2" width="5" height="5" fill="#F4ECDC" />
-          <rect x="10" y="2" width="5" height="5" fill="#B00203" />
-          <rect x="5" y="7" width="5" height="5" fill="#8C8478" />
-          <rect x="10" y="7" width="5" height="5" fill="#FF3B2F" />
-          <rect x="5" y="12" width="5" height="5" fill="#CFC6B4" />
+        <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
+          <rect x="5" y="2.5" width="5" height="5" rx="2.5" fill="var(--text-primary)" />
+          <rect x="10" y="2.5" width="5" height="5" rx="2.5" fill="var(--accent)" />
+          <rect x="5" y="7.5" width="5" height="5" rx="2.5" fill="var(--text-secondary)" />
+          <circle cx="12.5" cy="10" r="2.5" fill="var(--accent)" opacity="0.72" />
+          <path d="M5 15a2.5 2.5 0 012.5-2.5H10V15a2.5 2.5 0 01-5 0z" fill="var(--text-secondary)" />
         </svg>
       );
     case 'wiki':
       return (
-        <svg viewBox="0 0 20 20" fill="none" shapeRendering="crispEdges" className={className} aria-hidden="true">
-          <rect x="2" y="2" width="16" height="16" fill="#1A1715" stroke="#2A2522" strokeWidth="1" />
+        <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
+          <rect x="2" y="2" width="16" height="16" rx="4" fill="var(--bg-hover)" stroke="var(--border-strong)" strokeWidth="1" />
           <path
             d="M4.8 6.5l2.3 7 2-4.8 2 4.8 2.3-7"
-            stroke="#F4ECDC"
-            strokeWidth="1.45"
+            stroke="var(--text-primary)"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       );
     case 'search':
-      return <Search className={`${className} text-[#CFC6B4]`} strokeWidth={2} aria-hidden="true" />;
+      return <Search className={`${className} text-[var(--text-secondary)]`} strokeWidth={1.6} aria-hidden="true" />;
     case 'globe':
     default:
-      return <Globe className={`${className} text-[#CFC6B4]`} strokeWidth={1.9} aria-hidden="true" />;
+      return <Globe className={`${className} text-[var(--text-secondary)]`} strokeWidth={1.5} aria-hidden="true" />;
   }
 }
 
@@ -200,6 +209,6 @@ export function SearchEngineIcon({
     case 'github':
       return <FaviconIcon favicon="github" className={className} />;
     default:
-      return <Search className={`${className} text-[#CFC6B4]`} strokeWidth={2.2} aria-hidden="true" />;
+      return <Search className={`${className} text-[var(--text-secondary)]`} strokeWidth={1.6} aria-hidden="true" />;
   }
 }

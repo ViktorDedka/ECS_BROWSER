@@ -112,7 +112,7 @@ export function NavToolbar({
   return (
     <div
       data-testid="nav-toolbar"
-      className={`relative flex h-[50px] w-full items-center gap-2 border-b border-[rgba(244,236,220,0.1)] bg-[#0F0D0C] select-none ${
+      className={`relative flex h-[46px] w-full items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-chrome)] select-none ${
         trailingSlot ? 'pl-2.5 pr-0' : 'px-2.5'
       }`}
     >
@@ -126,13 +126,13 @@ export function NavToolbar({
           disabled={!canGoBack}
           aria-label={t.back}
           title={`${t.back} (Alt+Left)`}
-          className={`ecs-btn-anim ecs-arrow-left pixel-btn-sm flex h-[32px] w-[32px] items-center justify-center ${
+          className={`ecs-btn-anim flex h-[30px] w-[30px] items-center justify-center rounded-[7px] ${
             canGoBack
-              ? 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
-              : 'cursor-default text-[#4C4641]'
+              ? 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+              : 'cursor-default text-[var(--text-muted)] opacity-50'
           }`}
         >
-          <ArrowLeft className="h-[15.5px] w-[15.5px]" strokeWidth={2} />
+          <ArrowLeft className="h-[16px] w-[16px]" strokeWidth={1.5} />
         </button>
 
         <button
@@ -141,13 +141,13 @@ export function NavToolbar({
           disabled={!canGoForward}
           aria-label={t.forward}
           title={`${t.forward} (Alt+Right)`}
-          className={`ecs-btn-anim ecs-arrow-right pixel-btn-sm flex h-[32px] w-[32px] items-center justify-center ${
+          className={`ecs-btn-anim flex h-[30px] w-[30px] items-center justify-center rounded-[7px] ${
             canGoForward
-              ? 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
-              : 'cursor-default text-[#4C4641]'
+              ? 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+              : 'cursor-default text-[var(--text-muted)] opacity-50'
           }`}
         >
-          <ArrowRight className="h-[15.5px] w-[15.5px]" strokeWidth={2} />
+          <ArrowRight className="h-[16px] w-[16px]" strokeWidth={1.5} />
         </button>
 
         <button
@@ -155,28 +155,26 @@ export function NavToolbar({
           onClick={onReloadOrStop}
           aria-label={activeTab.isLoading ? t.stop : t.reload}
           title={activeTab.isLoading ? `${t.stop} (Esc)` : `${t.reload} (Ctrl+R)`}
-          className={`ecs-btn-anim pixel-btn-sm flex h-[32px] w-[32px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC] ${
-            activeTab.isLoading ? 'ecs-x-spin' : 'ecs-reload-nudge'
-          }`}
+          className="ecs-btn-anim flex h-[30px] w-[30px] items-center justify-center rounded-[7px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           {activeTab.isLoading ? (
-            <X className="h-[15px] w-[15px] text-[#FF3B2F]" strokeWidth={2.2} />
+            <X className="h-[15px] w-[15px] text-[var(--accent)]" strokeWidth={1.6} />
           ) : (
-            <RotateCw className="h-[14.5px] w-[14.5px]" strokeWidth={2} />
+            <RotateCw className="h-[14.5px] w-[14.5px]" strokeWidth={1.5} />
           )}
         </button>
       </div>
 
-      {/* Center sharp terminal Omnibox */}
+      {/* Center minimalist recessed Omnibox */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           onOmniboxSubmit(omniboxValue);
         }}
-        className={`group relative flex h-[34px] min-w-0 flex-1 items-center border transition-colors duration-150 ${
+        className={`group relative flex h-[32px] min-w-0 flex-1 items-center rounded-[8px] border bg-[var(--bg-surface)] transition-colors duration-150 ${
           omniboxFocused
-            ? 'border-[#B00203] bg-[#070606]'
-            : 'border-[#2A2522] bg-[#070606] hover:border-[#4A403A]'
+            ? 'border-[var(--border-strong)] bg-[var(--bg-canvas)]'
+            : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
         }`}
       >
         {/* Site security / internal scheme button */}
@@ -192,28 +190,28 @@ export function NavToolbar({
                 ? t.connectionInternal
                 : t.connectionInsecure
           }
-          className={`ecs-btn-anim ecs-icon-pop ml-1 flex h-[26px] shrink-0 items-center justify-center gap-1.5 px-1.5 ${
+          className={`ecs-btn-anim ml-1 flex h-[24px] shrink-0 items-center justify-center gap-1 rounded-[5px] px-1.5 ${
             activePopover === 'siteInfo'
-              ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
-              : 'hover:bg-[#1A1715]'
+              ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
+              : 'hover:bg-[var(--bg-hover)]'
           }`}
         >
           {urlParts.security === 'secure' && (
-            <Lock className="h-[12.5px] w-[12.5px] text-[#F4ECDC]" strokeWidth={2.2} />
+            <Lock className="h-[13px] w-[13px] text-[var(--text-secondary)]" strokeWidth={1.6} />
           )}
           {urlParts.security === 'internal' && (
-            <span className="font-pixel text-[8px] uppercase leading-none tracking-[0.04em] text-[#FF3B2F] whitespace-nowrap">
+            <span className="whitespace-nowrap text-[11.5px] font-medium leading-none text-[var(--accent)]">
               ECS
             </span>
           )}
           {urlParts.security === 'insecure' && (
-            <AlertTriangle className="h-[13px] w-[13px] text-[#FF3B2F]" strokeWidth={2.2} />
+            <AlertTriangle className="h-[13px] w-[13px] text-[var(--accent)]" strokeWidth={1.6} />
           )}
         </button>
 
         {/* Search engine selector button */}
         <div
-          className="mx-0.5 h-[14px] w-px shrink-0 bg-[rgba(244,236,220,0.14)]"
+          className="mx-0.5 h-[14px] w-px shrink-0 bg-[var(--border-subtle)]"
           aria-hidden="true"
         />
         <button
@@ -222,18 +220,18 @@ export function NavToolbar({
           aria-label={t.searchEngineLabel(activeEngine.name)}
           aria-expanded={activePopover === 'searchEngine'}
           title={t.searchEngineLabel(activeEngine.name)}
-          className={`ecs-btn-anim flex h-[26px] shrink-0 items-center gap-1 px-1.5 ${
+          className={`ecs-btn-anim flex h-[24px] shrink-0 items-center gap-1 rounded-[5px] px-1.5 ${
             activePopover === 'searchEngine'
-              ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
-              : 'text-[#CFC6B4] hover:bg-[#1A1715] hover:text-[#F4ECDC]'
+              ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
           }`}
         >
           <SearchEngineIcon engineId={searchEngineId} className="h-[13.5px] w-[13.5px] shrink-0" />
           <ChevronDown
-            className={`h-[10px] w-[10px] shrink-0 opacity-85 transition-transform duration-200 ease-out ${
+            className={`h-[11px] w-[11px] shrink-0 opacity-75 transition-transform duration-150 ${
               activePopover === 'searchEngine' ? 'rotate-180' : 'rotate-0'
             }`}
-            strokeWidth={2.4}
+            strokeWidth={1.6}
           />
         </button>
 
@@ -251,9 +249,9 @@ export function NavToolbar({
             autoComplete="off"
             aria-label={t.addressPlaceholder}
             placeholder={omniboxFocused ? t.addressPlaceholder : ''}
-            className={`ecs-bare-input h-full w-full bg-transparent px-1.5 font-mono text-[12.5px] tracking-[0.005em] outline-none placeholder:text-[#8C8478] ${
+            className={`ecs-bare-input h-full w-full bg-transparent px-1.5 text-[13px] outline-none placeholder:font-sans placeholder:text-[var(--text-muted)] ${
               omniboxFocused
-                ? 'text-[#F4ECDC] caret-[#F2C811]'
+                ? 'font-mono text-[12.5px] text-[var(--text-primary)] caret-[var(--text-primary)]'
                 : 'text-transparent caret-transparent'
             }`}
           />
@@ -263,20 +261,20 @@ export function NavToolbar({
             <div
               onClick={() => omniboxInputRef.current?.focus()}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-1.5 font-mono text-[12.5px] tracking-[0.005em]"
+              className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-1.5 font-mono text-[12.5px]"
             >
               <span className="truncate whitespace-nowrap">
                 {urlParts.security === 'internal' ? (
                   <>
-                    <span className="text-[#8C8478]">{urlParts.protocol}</span>
-                    <span className="font-bold text-[#F4ECDC]">{urlParts.host}</span>
-                    <span className="text-[#CFC6B4]">{urlParts.rest}</span>
+                    <span className="text-[var(--text-muted)]">{urlParts.protocol}</span>
+                    <span className="font-medium text-[var(--text-primary)]">{urlParts.host}</span>
+                    <span className="text-[var(--text-secondary)]">{urlParts.rest}</span>
                   </>
                 ) : (
                   <>
-                    <span className="text-[#8C8478]">{urlParts.protocol}</span>
-                    <span className="font-bold text-[#F4ECDC]">{urlParts.host}</span>
-                    <span className="text-[#8C8478]">{urlParts.rest}</span>
+                    <span className="text-[var(--text-muted)]">{urlParts.protocol}</span>
+                    <span className="font-medium text-[var(--text-primary)]">{urlParts.host}</span>
+                    <span className="text-[var(--text-muted)]">{urlParts.rest}</span>
                   </>
                 )}
               </span>
@@ -292,9 +290,9 @@ export function NavToolbar({
               onClick={() => onTogglePopover(activePopover === 'zoom' ? null : 'zoom')}
               aria-label={t.pageZoomLabel(activeTab.zoom)}
               title={t.zoomLevel}
-              className="flex h-[22px] items-center gap-1 border border-[#2A2522] bg-[#1A1715] px-1.5 font-mono text-[10.5px] font-bold tabular-nums text-[#F4ECDC] transition-colors hover:border-[#B00203] hover:bg-[#B00203]"
+              className="ecs-btn-anim flex h-[22px] items-center gap-1 rounded-[5px] bg-[var(--bg-hover)] px-1.5 font-mono text-[11px] font-medium tabular-nums text-[var(--text-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
             >
-              <ZoomIn className="h-[11px] w-[11px]" strokeWidth={2.2} />
+              <ZoomIn className="h-[11.5px] w-[11.5px]" strokeWidth={1.6} />
               <span>{activeTab.zoom}%</span>
             </button>
           )}
@@ -304,12 +302,12 @@ export function NavToolbar({
             onClick={handleCopy}
             aria-label={copied ? t.urlCopied : t.copyLink}
             title={copied ? t.copied : t.copyLink}
-            className="ecs-btn-anim ecs-icon-pop flex h-[26px] w-[26px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim flex h-[24px] w-[24px] items-center justify-center rounded-[5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             {copied ? (
-              <Check className="h-[13.5px] w-[13.5px] text-[#F2C811]" strokeWidth={2.4} />
+              <Check className="h-[13.5px] w-[13.5px] text-[var(--accent)]" strokeWidth={1.8} />
             ) : (
-              <Share2 className="h-[13px] w-[13px]" strokeWidth={2} />
+              <Share2 className="h-[13px] w-[13px]" strokeWidth={1.5} />
             )}
           </button>
 
@@ -319,14 +317,14 @@ export function NavToolbar({
             aria-label={isBookmarked ? t.removeBookmarkThisPage : t.bookmarkThisPage}
             aria-pressed={isBookmarked}
             title={isBookmarked ? t.editBookmarkHint : t.addBookmarkHint}
-            className={`ecs-btn-anim ecs-icon-pop flex h-[26px] w-[26px] items-center justify-center hover:bg-[rgb(79,18,32)] ${
-              isBookmarked ? 'text-[#FF3B2F]' : 'text-[#CFC6B4] hover:text-[#F4ECDC]'
+            className={`ecs-btn-anim flex h-[24px] w-[24px] items-center justify-center rounded-[5px] hover:bg-[var(--bg-hover)] ${
+              isBookmarked ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Star
               className="h-[13.5px] w-[13.5px]"
-              strokeWidth={2}
-              fill={isBookmarked ? '#B00203' : 'none'}
+              strokeWidth={1.5}
+              fill={isBookmarked ? 'currentColor' : 'none'}
             />
           </button>
         </div>
@@ -342,13 +340,13 @@ export function NavToolbar({
             aria-pressed={splitViewEnabled}
             title={splitViewEnabled ? t.exitSplitView : t.splitView}
             data-testid="toolbar-split-view-btn"
-            className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[32px] w-[32px] items-center justify-center ${
+            className={`ecs-btn-anim flex h-[30px] w-[30px] items-center justify-center rounded-[7px] ${
               splitViewEnabled
-                ? 'bg-[#B00203] text-[#F4ECDC]'
-                : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Columns2 className="h-[15px] w-[15px]" strokeWidth={2} />
+            <Columns2 className="h-[15px] w-[15px]" strokeWidth={1.5} />
           </button>
         )}
 
@@ -360,13 +358,13 @@ export function NavToolbar({
             aria-expanded={commandPaletteOpen}
             title={`${t.commandPalette} (Ctrl+K)`}
             data-testid="toolbar-command-palette-btn"
-            className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[32px] w-[32px] items-center justify-center ${
+            className={`ecs-btn-anim flex h-[30px] w-[30px] items-center justify-center rounded-[7px] ${
               commandPaletteOpen
-                ? 'bg-[#B00203] text-[#F4ECDC]'
-                : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Terminal className="h-[14.5px] w-[14.5px]" strokeWidth={2} />
+            <Terminal className="h-[14.5px] w-[14.5px]" strokeWidth={1.5} />
           </button>
         )}
 
@@ -378,17 +376,17 @@ export function NavToolbar({
             aria-expanded={activePopover === 'downloads'}
             title={t.downloads}
             data-testid="toolbar-downloads-btn"
-            className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm relative flex h-[32px] w-[32px] items-center justify-center ${
+            className={`ecs-btn-anim relative flex h-[30px] w-[30px] items-center justify-center rounded-[7px] ${
               activePopover === 'downloads'
-                ? 'bg-[#B00203] text-[#F4ECDC]'
-                : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Download className="h-[15px] w-[15px]" strokeWidth={2} />
+            <Download className="h-[15px] w-[15px]" strokeWidth={1.5} />
             {hasActiveDownload && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-[3px] left-[7px] right-[7px] h-[2px] bg-[#D10F0C]"
+                className="pointer-events-none absolute bottom-[3px] left-[8px] right-[8px] h-[2px] rounded-full bg-[var(--accent)]"
               />
             )}
           </button>
@@ -402,13 +400,13 @@ export function NavToolbar({
             aria-expanded={activePopover === 'bookmark'}
             title={t.bookmarks}
             data-testid="toolbar-bookmarks-btn"
-            className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[32px] w-[32px] items-center justify-center ${
+            className={`ecs-btn-anim flex h-[30px] w-[30px] items-center justify-center rounded-[7px] ${
               activePopover === 'bookmark'
-                ? 'bg-[#B00203] text-[#F4ECDC]'
-                : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Bookmark className="h-[14.5px] w-[14.5px]" strokeWidth={2} />
+            <Bookmark className="h-[14.5px] w-[14.5px]" strokeWidth={1.5} />
           </button>
         )}
 
@@ -420,17 +418,17 @@ export function NavToolbar({
             aria-expanded={activePopover === 'history'}
             title={t.history}
             data-testid="toolbar-history-btn"
-            className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[32px] w-[32px] items-center justify-center ${
+            className={`ecs-btn-anim flex h-[30px] w-[30px] items-center justify-center rounded-[7px] ${
               activePopover === 'history'
-                ? 'bg-[#B00203] text-[#F4ECDC]'
-                : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Clock className="h-[14.5px] w-[14.5px]" strokeWidth={2} />
+            <Clock className="h-[14.5px] w-[14.5px]" strokeWidth={1.5} />
           </button>
         )}
 
-        <div className="mx-1 h-[16px] w-px bg-[rgba(244,236,220,0.14)]" aria-hidden="true" />
+        <div className="mx-1 h-[14px] w-px bg-[var(--border-subtle)]" aria-hidden="true" />
 
         <button
           type="button"
@@ -439,25 +437,25 @@ export function NavToolbar({
           aria-expanded={activePopover === 'mainMenu'}
           data-testid="toolbar-main-menu-btn"
           title={t.moreActions}
-          className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[32px] w-[28px] items-center justify-center ${
+          className={`ecs-btn-anim flex h-[30px] w-[28px] items-center justify-center rounded-[7px] ${
             activePopover === 'mainMenu'
-              ? 'bg-[#B00203] text-[#F4ECDC]'
-              : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+              ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
           }`}
         >
-          <MoreVertical className="h-[15.5px] w-[15.5px]" strokeWidth={2.1} />
+          <MoreVertical className="h-[15.5px] w-[15.5px]" strokeWidth={1.5} />
         </button>
       </div>
 
       {trailingSlot}
 
-      {/* Sharp 2px crimson loading rail flush along bottom edge of Row 2 */}
+      {/* Minimalist 1.5px loading rail flush along bottom edge */}
       {activeTab.isLoading && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] overflow-hidden bg-[#1A1715]"
+          className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[1.5px] overflow-hidden bg-transparent"
         >
-          <div className="ecs-progress-bar h-full w-1/3 bg-[#D10F0C]" />
+          <div className="ecs-progress-bar h-full w-1/3 bg-[var(--accent)]" />
         </div>
       )}
     </div>

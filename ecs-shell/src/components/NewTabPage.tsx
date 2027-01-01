@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  Bookmark,
   Check,
   ChevronDown,
-  Clock,
   Download,
   Plus,
   RotateCw,
   Search,
-  Star,
   X,
 } from 'lucide-react';
 import type {
@@ -59,9 +56,9 @@ function formatClockTime(date: Date, clockFormat: '24h' | '12h'): string {
     const h24 = date.getHours();
     const suffix = h24 >= 12 ? 'PM' : 'AM';
     const h12 = h24 % 12 || 12;
-    return `${pad(h12)}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${suffix}`;
+    return `${pad(h12)}:${pad(date.getMinutes())} ${suffix}`;
   }
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function formatClockDate(date: Date, locale: 'ru' | 'en'): string {
@@ -70,7 +67,6 @@ function formatClockDate(date: Date, locale: 'ru' | 'en'): string {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
-      year: 'numeric',
     }).format(date);
   } catch {
     return date.toLocaleDateString();
@@ -83,7 +79,6 @@ export function NewTabPage({
   searchEngineId,
   bookmarks,
   history,
-  openTabCount,
   zoom = 100,
   settings,
   updateState,
@@ -125,16 +120,16 @@ export function NewTabPage({
     [bookmarks, history, compact, settings.newTabShortcutsLimit, settings.newTabShortcutsSource],
   );
 
-  // Real system clock tick every second (only when clock is visible)
+  // Sync clock every 15s (HH:MM format doesn't need per-second churn)
   useEffect(() => {
     if (!settings.newTabShowClock) return;
+    setNow(new Date());
     const timer = window.setInterval(() => {
       setNow(new Date());
-    }, 1000);
+    }, 15_000);
     return () => window.clearInterval(timer);
   }, [settings.newTabShowClock]);
 
-  // Close engine selector when clicking outside
   useEffect(() => {
     if (!engineMenuOpen) return;
     const handlePointerDown = (e: MouseEvent) => {
@@ -155,10 +150,6 @@ export function NewTabPage({
       searchEngineId,
       settings.customSearchEngines,
     );
-    if (isInternalUrl(normalized.url)) {
-      onNavigate(normalized.url);
-      return;
-    }
     onNavigate(normalized.url);
   };
 
@@ -192,27 +183,13 @@ export function NewTabPage({
       aria-label={t.newTabTitle}
       style={style}
       onMouseDown={() => onFocusPane?.()}
-      className="crt-scanlines pixel-scroll absolute z-[15] flex flex-col overflow-y-auto bg-[#070606] text-[#F4ECDC]"
+      className="ecs-scroll absolute z-[15] flex flex-col overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
-      {/* Configurable backdrop: gradient | solid | safe image */}
-      {settings.newTabBackground === 'gradient' && (
-        <div
-          aria-hidden="true"
-          data-testid="ecs-ambient-backdrop"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: [
-              'radial-gradient(ellipse 68% 52% at 50% 34%, color-mix(in srgb, var(--blood) 22%, transparent) 0%, color-mix(in srgb, var(--menu-hover) 24%, transparent) 44%, transparent 78%)',
-              'radial-gradient(color-mix(in srgb, var(--paper) 6%, transparent) 1px, transparent 1px)',
-            ].join(','),
-            backgroundSize: '100% 100%, 24px 24px',
-          }}
-        />
-      )}
+      {/* Optional safe user wallpaper */}
       {hasValidBgImage && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-40"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-25"
           style={{ backgroundImage: `url("${settings.newTabBackgroundImage}")` }}
         />
       )}
@@ -221,73 +198,60 @@ export function NewTabPage({
       <div
         style={zoom !== 100 ? { zoom: zoom / 100 } : undefined}
         className={`relative z-10 mx-auto flex w-full flex-1 flex-col items-center justify-center ${
-          compact ? 'max-w-[540px] px-4 py-6' : 'max-w-[820px] px-6 py-10'
+          compact ? 'max-w-[520px] px-4 py-8' : 'max-w-[740px] px-6 py-12'
         }`}
       >
-        {/* Real live system clock & date widget */}
+        {/* Minimalist HH:MM clock */}
         {settings.newTabShowClock && (
           <div
             data-testid="newtab-clock"
-            className={`flex flex-col items-center text-center ${compact ? 'mb-5' : 'mb-7'}`}
+            className={`flex flex-col items-center text-center ${compact ? 'mb-4' : 'mb-6'}`}
           >
-            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8C8478]">
-              {formatClockDate(now, settings.locale)}
-            </div>
-            <div className="mt-1 font-mono text-[28px] font-bold leading-none tabular-nums tracking-[0.06em] text-[#F4ECDC] sm:text-[32px]">
+            <div className="font-mono text-[42px] font-medium leading-none tabular-nums tracking-[-0.02em] text-[var(--text-primary)] sm:text-[52px]">
               {formatClockTime(now, settings.clockFormat)}
+            </div>
+            <div className="mt-2 text-[13px] font-normal text-[var(--text-muted)] first-letter:uppercase">
+              {formatClockDate(now, settings.locale)}
             </div>
           </div>
         )}
 
-        {/* Pixel ECS Brand Logo */}
+        {/* Understated ECS Wordmark */}
         {settings.newTabShowLogo && (
           <div className={`flex flex-col items-center ${compact ? 'mb-6' : 'mb-8'}`}>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
+              <span className="h-[7px] w-[7px] rounded-full bg-[var(--accent)]" aria-hidden="true" />
               <h1
-                className={`font-pixel uppercase leading-none tracking-[0.06em] text-[#F4ECDC] ${
-                  compact ? 'text-[26px]' : 'text-[38px]'
+                className={`font-semibold leading-none tracking-[-0.02em] text-[var(--text-primary)] ${
+                  compact ? 'text-[18px]' : 'text-[22px]'
                 }`}
-                style={{
-                  textShadow: compact ? '3px 3px 0 var(--blood)' : '4px 4px 0 var(--blood)',
-                }}
               >
                 ECS
               </h1>
-              <span
-                aria-hidden="true"
-                className={`inline-flex items-center justify-center rounded-full bg-[#B00203] font-mono font-bold leading-none text-[#F4ECDC] ${
-                  compact ? 'h-[16px] w-[16px] text-[9px]' : 'h-[20px] w-[20px] text-[11px]'
-                }`}
-              >
-                ®
-              </span>
-            </div>
-            <div className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#8C8478]">
-              ecs://newtab
             </div>
             {updateState && shouldShowUpdateCta(updateState) && onOpenUpdates && (
               <button
                 type="button"
                 data-testid="newtab-update-btn"
                 onClick={onOpenUpdates}
-                className="ecs-btn-anim pixel-btn-sm relative mt-3.5 inline-flex items-center gap-2 overflow-hidden border border-[#B00203] bg-[#0D0708] px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#F4ECDC] shadow-[3px_3px_0_0_#6E0102] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                className="ecs-btn-anim relative mt-3 inline-flex items-center gap-2 overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
               >
                 {updateState.status === 'downloading' && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 bg-[#B00203]/45 transition-[width] duration-200"
+                    className="pointer-events-none absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-200"
                     style={{ width: `${Math.max(0, Math.min(100, updateState.progress))}%` }}
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-2">
                   {updateState.status === 'downloaded' ? (
-                    <RotateCw className="h-3.5 w-3.5 text-[#FF3B2F]" strokeWidth={2.3} />
+                    <RotateCw className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
                   ) : (
                     <Download
-                      className={`h-3.5 w-3.5 text-[#FF3B2F] ${
+                      className={`h-3.5 w-3.5 text-[var(--accent)] ${
                         updateState.status === 'downloading' ? 'animate-pulse' : ''
                       }`}
-                      strokeWidth={2.3}
+                      strokeWidth={1.6}
                     />
                   )}
                   <span>
@@ -305,13 +269,13 @@ export function NewTabPage({
           </div>
         )}
 
-        {/* Centered Search Bar bound to shell's active search engine */}
+        {/* Calm flat Search Bar */}
         <form
           onSubmit={handleSearchSubmit}
           data-testid="newtab-search-form"
-          className={`relative w-full ${compact ? 'max-w-[460px]' : 'max-w-[660px]'}`}
+          className={`relative w-full ${compact ? 'max-w-[440px]' : 'max-w-[580px]'}`}
         >
-          <div className="flex items-center border border-[#2A2522] bg-[#0D0708]/95 shadow-[6px_6px_0_0_#6E0102] transition-colors focus-within:border-[#B00203]">
+          <div className="flex items-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors duration-150 focus-within:border-[var(--border-strong)]">
             {/* Search Engine Switcher */}
             <div ref={enginePickerRef} className="relative shrink-0">
               <button
@@ -321,16 +285,17 @@ export function NewTabPage({
                 aria-haspopup="menu"
                 aria-expanded={engineMenuOpen}
                 data-testid="newtab-engine-btn"
-                className="ecs-btn-anim flex h-[50px] items-center gap-1.5 border-r border-[rgba(244,236,220,0.1)] px-3.5 text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+                className="ecs-btn-anim flex h-[48px] items-center gap-1.5 rounded-l-[11px] border-r border-[var(--border-subtle)] px-3.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <SearchEngineIcon
                   engineId={searchEngineId}
-                  className="h-[18px] w-[18px] shrink-0"
+                  className="h-[17px] w-[17px] shrink-0"
                 />
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-[#8C8478] transition-transform duration-150 ${
-                    engineMenuOpen ? 'rotate-180 text-[#F4ECDC]' : ''
+                  className={`h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-150 ${
+                    engineMenuOpen ? 'rotate-180 text-[var(--text-primary)]' : ''
                   }`}
+                  strokeWidth={1.6}
                 />
               </button>
 
@@ -338,12 +303,12 @@ export function NewTabPage({
                 <div
                   role="menu"
                   aria-label={t.defaultSearchTitle}
-                  className="pixel-popover ecs-popover-enter absolute left-0 top-[56px] z-30 w-[236px] overflow-hidden p-1.5"
+                  className="ecs-popover ecs-popover-enter absolute left-0 top-[54px] z-30 w-[236px] overflow-hidden rounded-[10px] p-1.5"
                 >
-                  <div className="border-b border-[rgba(244,236,220,0.1)] px-2.5 pb-1.5 pt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8478]">
+                  <div className="border-b border-[var(--border-subtle)] px-2.5 pb-1.5 pt-1 text-[12px] font-medium text-[var(--text-secondary)]">
                     {t.defaultSearchTitle}
                   </div>
-                  <div className="pixel-scroll max-h-[320px] overflow-y-auto overflow-x-hidden pr-1 pt-1">
+                  <div className="ecs-scroll max-h-[300px] overflow-y-auto overflow-x-hidden pr-0.5 pt-1">
                     {allEngines.map((engine) => {
                       const isSelected = engine.id === searchEngineId;
                       return (
@@ -357,10 +322,10 @@ export function NewTabPage({
                             setEngineMenuOpen(false);
                             searchInputRef.current?.focus();
                           }}
-                          className={`ecs-menu-row flex w-full items-center gap-2.5 px-2.5 py-2 text-left font-mono text-[12px] ${
+                          className={`ecs-menu-row flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-[13px] ${
                             isSelected
-                              ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
-                              : 'text-[#CFC6B4]'
+                              ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
+                              : 'text-[var(--text-secondary)]'
                           }`}
                         >
                           <SearchEngineIcon
@@ -368,17 +333,17 @@ export function NewTabPage({
                             className="h-[15px] w-[15px] shrink-0"
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate font-bold leading-tight text-[#F4ECDC]">
+                            <div className="truncate font-medium leading-tight text-[var(--text-primary)]">
                               {engine.name}
                             </div>
-                            <div className="truncate text-[10px] leading-tight text-[#8C8478]">
+                            <div className="truncate font-mono text-[11px] leading-tight text-[var(--text-muted)]">
                               {engine.domain}
                             </div>
                           </div>
                           {isSelected && (
                             <Check
-                              className="h-3.5 w-3.5 shrink-0 text-[#FF3B2F]"
-                              strokeWidth={2.6}
+                              className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                              strokeWidth={1.8}
                             />
                           )}
                         </button>
@@ -390,8 +355,8 @@ export function NewTabPage({
             </div>
 
             <Search
-              className="ml-3.5 h-4 w-4 shrink-0 text-[#8C8478]"
-              strokeWidth={2.2}
+              className="ml-3.5 h-4 w-4 shrink-0 text-[var(--text-muted)]"
+              strokeWidth={1.5}
               aria-hidden="true"
             />
             <input
@@ -404,40 +369,31 @@ export function NewTabPage({
               data-testid="newtab-search-input"
               spellCheck={false}
               autoComplete="off"
-              className="ecs-bare-input h-[50px] min-w-0 flex-1 bg-transparent px-3 font-mono text-[13.5px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478]"
+              className="ecs-bare-input h-[48px] min-w-0 flex-1 bg-transparent px-3 text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
             />
 
             <button
               type="submit"
               aria-label={t.go}
               title={t.go}
-              className="ecs-btn-anim ecs-arrow-right mr-2 flex h-[34px] shrink-0 items-center justify-center bg-[#F4ECDC] px-3 font-mono text-[11.5px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC] pixel-btn-sm"
+              className="ecs-btn-anim mr-2 flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[7px] bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
+              <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
             </button>
           </div>
         </form>
 
-        {/* Quick-access tiles (real bookmarks + history only) */}
+        {/* Clean borderless Quick Access tiles */}
         {settings.newTabShowShortcuts && (
-          <div className={`w-full ${compact ? 'mt-7 max-w-[460px]' : 'mt-10 max-w-[740px]'}`}>
-            <div className="mb-3 flex items-center justify-between px-0.5">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#8C8478]">
-                {t.quickAccess}
-              </span>
-              <span className="font-mono text-[10.5px] tabular-nums text-[#8C8478]">
-                {shortcuts.length > 0 ? `${shortcuts.length}` : t.empty}
-              </span>
-            </div>
-
+          <div className={`w-full ${compact ? 'mt-7 max-w-[440px]' : 'mt-10 max-w-[660px]'}`}>
             <div
               data-testid="newtab-shortcuts-grid"
               className={`grid gap-2.5 ${
                 shortcuts.length === 0
                   ? 'grid-cols-1 justify-items-center'
                   : compact
-                    ? 'grid-cols-2'
-                    : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+                    ? 'grid-cols-3'
+                    : 'grid-cols-3 sm:grid-cols-4'
               }`}
             >
               {shortcuts.map((tile) => (
@@ -458,7 +414,7 @@ export function NewTabPage({
                     );
                     e.dataTransfer.setData('text/plain', tile.url);
                   }}
-                  className="group relative flex min-w-0 cursor-grab border border-[#2A2522] bg-[#0D0708]/90 transition-colors hover:border-[#B00203] hover:bg-[rgb(79,18,32)]/45 active:cursor-grabbing"
+                  className="group relative flex min-w-0 cursor-grab rounded-[10px] bg-[var(--bg-surface)] transition-colors duration-150 hover:bg-[var(--bg-hover)] active:cursor-grabbing"
                 >
                   <button
                     type="button"
@@ -470,32 +426,16 @@ export function NewTabPage({
                       }
                     }}
                     title={`${tile.title}\n${tile.url}`}
-                    className="flex w-full min-w-0 items-center gap-3 px-3 py-3 text-left"
+                    className="flex w-full min-w-0 flex-col items-center justify-center gap-2.5 px-3 py-4 text-center"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-[rgba(244,236,220,0.1)] bg-[#070606]">
-                      <FaviconIcon
-                        favicon={tile.favicon}
-                        faviconUrl={tile.faviconUrl}
-                        className="h-4 w-4"
-                      />
+                    <FaviconIcon
+                      favicon={tile.favicon}
+                      faviconUrl={tile.faviconUrl}
+                      className="h-6 w-6 shrink-0"
+                    />
+                    <span className="w-full truncate text-[13px] font-medium text-[var(--text-primary)]">
+                      {tile.title}
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="truncate font-mono text-[12px] font-bold text-[#F4ECDC]">
-                          {tile.title}
-                        </span>
-                        {tile.kind === 'bookmark' && (
-                          <Star
-                            className="h-2.5 w-2.5 shrink-0 text-[#FF3B2F]"
-                            fill="var(--blood)"
-                            aria-label={t.bookmarks}
-                          />
-                        )}
-                      </div>
-                      <div className="truncate font-mono text-[10.5px] text-[#8C8478]">
-                        {tile.host}
-                      </div>
-                    </div>
                   </button>
 
                   {tile.kind === 'bookmark' && tile.bookmarkId && (
@@ -507,15 +447,15 @@ export function NewTabPage({
                       }}
                       aria-label={`${t.removeTile}: ${tile.title}`}
                       title={t.removeTile}
-                      className="ecs-btn-anim ecs-x-spin absolute right-1 top-1 flex h-5 w-5 items-center justify-center bg-[#070606]/90 text-[#8C8478] opacity-0 transition-opacity hover:bg-[#B00203] hover:text-[#F4ECDC] group-hover:opacity-100"
+                      className="ecs-btn-anim absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] opacity-0 transition-opacity hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] group-hover:opacity-100"
                     >
-                      <X className="h-3 w-3" strokeWidth={2.2} />
+                      <X className="h-3 w-3" strokeWidth={1.6} />
                     </button>
                   )}
                 </div>
               ))}
 
-              {/* Add Tile button */}
+              {/* Calm Add Tile button */}
               <button
                 type="button"
                 data-testid="newtab-add-tile-btn"
@@ -523,30 +463,30 @@ export function NewTabPage({
                   setTileError(null);
                   setAddingTile(true);
                 }}
-                className={`ecs-btn-anim ecs-plus-spin flex min-h-[58px] items-center justify-center gap-2 border border-dashed border-[#2A2522] bg-[#0D0708]/50 px-3 py-3 font-mono text-[11.5px] text-[#CFC6B4] hover:border-[#B00203] hover:bg-[rgb(79,18,32)]/40 hover:text-[#F4ECDC] ${
-                  shortcuts.length === 0 ? 'w-full max-w-[260px]' : ''
+                className={`ecs-btn-anim flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-[10px] border border-dashed border-[var(--border-subtle)] bg-transparent px-3 py-4 text-[12.5px] font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] ${
+                  shortcuts.length === 0 ? 'w-full max-w-[200px]' : ''
                 }`}
               >
-                <Plus className="h-4 w-4 shrink-0 text-[#FF3B2F]" strokeWidth={2.4} />
+                <Plus className="h-5 w-5 shrink-0" strokeWidth={1.5} />
                 <span className="truncate">{t.addTile}</span>
               </button>
             </div>
 
             {shortcuts.length === 0 && !addingTile && (
-              <p className="mt-3 text-center font-mono text-[11px] text-[#8C8478]">
+              <p className="mt-4 text-center text-[12.5px] text-[var(--text-muted)]">
                 {t.emptyShortcutsHint}
               </p>
             )}
 
-            {/* Inline Add Tile Form (saves to real bookmarks in localStorage) */}
+            {/* Inline Add Tile Form */}
             {addingTile && (
               <form
                 onSubmit={handleAddTileSubmit}
                 data-testid="newtab-add-tile-form"
-                className="pixel-popover ecs-popover-enter mt-3 space-y-2.5 p-3.5"
+                className="ecs-popover ecs-popover-enter mt-4 space-y-3 rounded-[10px] p-4"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#8C8478]">
+                  <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">
                     {t.newTileHeading}
                   </span>
                   <button
@@ -556,12 +496,12 @@ export function NewTabPage({
                       setTileError(null);
                     }}
                     aria-label={t.close}
-                    className="ecs-btn-anim ecs-x-spin flex h-6 w-6 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" strokeWidth={1.6} />
                   </button>
                 </div>
-                <div className={`grid gap-2 ${compact ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                <div className={`grid gap-2.5 ${compact ? 'grid-cols-1' : 'grid-cols-2'}`}>
                   <input
                     type="text"
                     autoFocus
@@ -573,7 +513,7 @@ export function NewTabPage({
                     placeholder="https://github.com"
                     aria-label="URL"
                     data-testid="newtab-tile-url-input"
-                    className="ecs-bare-input w-full border border-[#2A2522] bg-[#070606] px-2.5 py-2 font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478] focus:border-[#B00203]"
+                    className="ecs-bare-input w-full rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[12.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
                   />
                   <input
                     type="text"
@@ -582,11 +522,11 @@ export function NewTabPage({
                     placeholder={t.tileTitleOptional}
                     aria-label={t.tileTitleOptional}
                     data-testid="newtab-tile-title-input"
-                    className="ecs-bare-input w-full border border-[#2A2522] bg-[#070606] px-2.5 py-2 font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478] focus:border-[#B00203]"
+                    className="ecs-bare-input w-full rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
                   />
                 </div>
                 {tileError && (
-                  <div role="alert" className="font-mono text-[11px] text-[#FF3B2F]">
+                  <div role="alert" className="text-[12px] text-[var(--accent)]">
                     {tileError}
                   </div>
                 )}
@@ -597,14 +537,14 @@ export function NewTabPage({
                       setAddingTile(false);
                       setTileError(null);
                     }}
-                    className="ecs-btn-anim border border-[#2A2522] bg-[#1A1715] px-3 py-1.5 font-mono text-[11px] text-[#CFC6B4] hover:border-[#F4ECDC] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim rounded-[7px] px-3 py-1.5 text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   >
                     {t.cancel}
                   </button>
                   <button
                     type="submit"
                     data-testid="newtab-tile-save-btn"
-                    className="ecs-btn-anim pixel-btn-sm bg-[#F4ECDC] px-3 py-1.5 font-mono text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim rounded-[7px] bg-[var(--accent)] px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90"
                   >
                     {t.add}
                   </button>
@@ -614,30 +554,6 @@ export function NewTabPage({
           </div>
         )}
       </div>
-
-      {/* Real local state footer */}
-      {settings.newTabShowFooter && (
-        <footer className="relative z-10 flex w-full shrink-0 flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-[rgba(244,236,220,0.06)] px-4 py-2.5 font-mono text-[10.5px] text-[#8C8478]">
-          <span>
-            {t.tabsCount}:{' '}
-            <strong className="tabular-nums text-[#CFC6B4]">{openTabCount}</strong>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Bookmark className="h-3 w-3 text-[#FF3B2F]" strokeWidth={2} />
-            {t.bookmarksCount}:{' '}
-            <strong className="tabular-nums text-[#CFC6B4]">{bookmarks.length}</strong>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="h-3 w-3 text-[#8C8478]" strokeWidth={2} />
-            {t.historyCount}:{' '}
-            <strong className="tabular-nums text-[#CFC6B4]">{history.length}</strong>
-          </span>
-          <span>
-            {t.searchLabel}:{' '}
-            <strong className="text-[#F4ECDC]">{activeEngine.name}</strong>
-          </span>
-        </footer>
-      )}
     </section>
   );
 }

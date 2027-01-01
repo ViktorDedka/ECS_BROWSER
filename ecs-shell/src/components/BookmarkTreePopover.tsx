@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   ChevronRight,
@@ -18,23 +18,25 @@ import type {
   BrowserTab,
   FaviconKey,
   LocaleCode,
-  TabLayout,
 } from '../types/browser';
 import {
   BOOKMARK_DRAG_MIME,
+  BOOKMARK_PANEL_DEFAULT_WIDTH,
+  BOOKMARK_PANEL_MAX_WIDTH,
+  BOOKMARK_PANEL_MIN_WIDTH,
   TAB_DRAG_MIME,
   collectDescendantFolderIds,
-  countItemsInFolderSubtree,
   isInternalUrl,
   parseBookmarkDragPayload,
   parseTabDragPayload,
+  resolveBookmarkPanelWidth,
 } from '../utils/browserState';
 import { getShellStrings } from '../utils/i18n';
 import { FaviconIcon } from './FaviconIcon';
 
 interface BookmarkTreePopoverProps {
-  tabLayout: TabLayout;
-  verticalTabWidth?: number;
+  width: number;
+  onResizeWidth: (nextWidth: number) => void;
   locale: LocaleCode;
   openBookmarksInNewTab: boolean;
   activeTab: BrowserTab;
@@ -67,8 +69,8 @@ type DragPayload =
   | { kind: 'folder'; id: string };
 
 export function BookmarkTreePopover({
-  tabLayout,
-  verticalTabWidth = 258,
+  width,
+  onResizeWidth,
   locale,
   openBookmarksInNewTab,
   activeTab,
@@ -107,6 +109,10 @@ export function BookmarkTreePopover({
 
   const [dragItem, setDragItem] = useState<DragPayload | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null | undefined>(undefined);
+  const [isResizing, setIsResizing] = useState(false);
+  const [isDragShieldActive, setIsDragShieldActive] = useState(false);
+  const dragOriginXRef = useRef<number>(0);
+  const panelRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const clearDrag = () => {
@@ -116,6 +122,55 @@ export function BookmarkTreePopover({
     window.addEventListener('dragend', clearDrag);
     return () => window.removeEventListener('dragend', clearDrag);
   }, []);
+
+  useEffect(() => {
+    if (!isResizing) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (Math.abs(e.clientX - dragOriginXRef.current) >= 3) {
+        setIsDragShieldActive(true);
+      }
+      const rect = panelRef.current?.getBoundingClientRect();
+      const left = rect?.left ?? 0;
+      const next = resolveBookmarkPanelWidth(e.clientX - left);
+      onResizeWidth(next);
+    };
+
+    const stopResizing = () => {
+      setIsResizing(false);
+      setIsDragShieldActive(false);
+    };
+
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', stopResizing);
+    window.addEventListener('pointercancel', stopResizing);
+
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', stopResizing);
+      window.removeEventListener('pointercancel', stopResizing);
+    };
+  }, [isResizing, onResizeWidth]);
+
+  const handleResizerKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      onResizeWidth(resolveBookmarkPanelWidth(width - 20));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      onResizeWidth(resolveBookmarkPanelWidth(width + 20));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      onResizeWidth(BOOKMARK_PANEL_MIN_WIDTH);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      onResizeWidth(BOOKMARK_PANEL_MAX_WIDTH);
+    }
+  };
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -306,7 +361,6 @@ export function BookmarkTreePopover({
       return;
     }
 
-    // Fallback: external dragged URL from web or desktop
     const rawUri =
       e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '';
     const firstUrl = rawUri
@@ -328,7 +382,7 @@ export function BookmarkTreePopover({
       style={{ paddingLeft: `${8 + depth * 14}px` }}
       className="my-1 flex items-center gap-1.5 pr-2"
     >
-      <FolderPlus className="h-3.5 w-3.5 shrink-0 text-[#FF3B2F]" />
+      <FolderPlus className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.5} />
       <input
         type="text"
         autoFocus
@@ -342,14 +396,14 @@ export function BookmarkTreePopover({
         }}
         placeholder={depth === 0 ? t.folderNamePlaceholder : t.subfolderNamePlaceholder}
         aria-label={t.folderNamePlaceholder}
-        className="min-w-0 flex-1 border border-[#B00203] bg-[#070606] px-2 py-1 font-mono text-[11.5px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478]"
+        className="min-w-0 flex-1 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[12.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
       />
       <button
         type="submit"
         aria-label={t.save}
-        className="ecs-btn-anim ecs-icon-pop flex h-6 w-6 shrink-0 items-center justify-center bg-[#F4ECDC] text-[#070606] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+        className="ecs-btn-anim flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-[var(--bg-hover)] text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
       >
-        <Check className="h-3 w-3" strokeWidth={2.6} />
+        <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
       </button>
       <button
         type="button"
@@ -358,9 +412,9 @@ export function BookmarkTreePopover({
           setNewFolderName('');
         }}
         aria-label={t.cancel}
-        className="ecs-btn-anim ecs-x-spin flex h-6 w-6 shrink-0 items-center justify-center text-[#8C8478] hover:bg-[#1A1715] hover:text-[#F4ECDC]"
+        className="ecs-btn-anim flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
-        <X className="h-3 w-3" strokeWidth={2.2} />
+        <X className="h-3.5 w-3.5" strokeWidth={1.6} />
       </button>
     </form>
   );
@@ -369,19 +423,19 @@ export function BookmarkTreePopover({
     <form
       onSubmit={submitAddBookmark}
       style={{ marginLeft: `${8 + depth * 14}px` }}
-      className="my-1.5 mr-2 space-y-1.5 border border-[#2A2522] bg-[#070606] p-2"
+      className="my-1.5 mr-2 space-y-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5"
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8478]">
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">
           {t.newBookmarkHeading}
         </span>
         <button
           type="button"
           onClick={() => setAddingBookmarkFolderId(undefined)}
           aria-label={t.cancel}
-          className="ecs-btn-anim ecs-x-spin text-[#8C8478] hover:text-[#F4ECDC]"
+          className="ecs-btn-anim flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          <X className="h-3 w-3" />
+          <X className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
       </div>
       <input
@@ -391,7 +445,7 @@ export function BookmarkTreePopover({
         onChange={(e) => setBmTitleDraft(e.target.value)}
         placeholder={t.titlePlaceholder}
         aria-label={t.titlePlaceholder}
-        className="w-full border border-[#2A2522] bg-[#0F0D0C] px-2 py-1 font-mono text-[11.5px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478] focus:border-[#B00203]"
+        className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[12.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
       />
       <input
         type="text"
@@ -399,12 +453,12 @@ export function BookmarkTreePopover({
         onChange={(e) => setBmUrlDraft(e.target.value)}
         placeholder="https://example.com"
         aria-label="URL"
-        className="w-full border border-[#2A2522] bg-[#0F0D0C] px-2 py-1 font-mono text-[11.5px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478] focus:border-[#B00203]"
+        className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 font-mono text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
       />
       <div className="flex justify-end gap-1.5 pt-0.5">
         <button
           type="submit"
-          className="pixel-btn-sm bg-[#F4ECDC] px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#070606] transition-colors hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+          className="ecs-btn-anim rounded-[6px] bg-[var(--bg-hover)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
         >
           {t.save}
         </button>
@@ -437,7 +491,7 @@ export function BookmarkTreePopover({
         setDropTargetId(undefined);
       }}
       style={{ paddingLeft: `${12 + depth * 14}px` }}
-      className="ecs-row-anim group flex items-center gap-2 rounded-[6px] py-1.5 pr-2 font-mono text-[11.5px] text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+      className="ecs-row-anim group flex items-center gap-2 rounded-[7px] py-1.5 pr-2 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
     >
       <button
         type="button"
@@ -452,29 +506,27 @@ export function BookmarkTreePopover({
         className="flex min-w-0 flex-1 items-center gap-2 text-left"
       >
         <FaviconIcon favicon={bm.favicon} faviconUrl={bm.faviconUrl} className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate font-medium text-[#F4ECDC]">{bm.title}</span>
+        <span className="truncate font-normal text-[var(--text-primary)]">{bm.title}</span>
       </button>
 
       <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
         <button
           type="button"
-          onClick={() => {
-            onNewTab(bm.url);
-          }}
+          onClick={() => onNewTab(bm.url)}
           aria-label={`${t.openInNewTab}: ${bm.title}`}
           title={t.openInNewTab}
-          className="ecs-btn-anim ecs-icon-pop flex h-5 w-5 items-center justify-center text-[#CFC6B4] hover:bg-[#1A1715] hover:text-[#F4ECDC]"
+          className="ecs-btn-anim flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
         >
-          <ExternalLink className="h-3 w-3" />
+          <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
         </button>
         <button
           type="button"
           onClick={() => onRemoveBookmark(bm.id)}
           aria-label={`${t.deleteBookmark}: ${bm.title}`}
           title={t.deleteBookmark}
-          className="ecs-btn-anim ecs-trash-wiggle flex h-5 w-5 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+          className="ecs-btn-anim flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
         >
-          <Trash2 className="h-3 w-3" />
+          <Trash2 className="h-3 w-3" strokeWidth={1.5} />
         </button>
       </div>
     </div>
@@ -489,7 +541,6 @@ export function BookmarkTreePopover({
     );
     const isExpanded = normalizedQuery ? true : expandedIds.has(folder.id);
     const isDropOver = dropTargetId === folder.id;
-    const subtreeCount = countItemsInFolderSubtree(folders, bookmarks, folder.id);
     const isCreatingHere = creatingFolderParentId === folder.id;
     const isAddingBmHere = addingBookmarkFolderId === folder.id;
 
@@ -535,36 +586,30 @@ export function BookmarkTreePopover({
             setDropTargetId(undefined);
           }}
           style={{ paddingLeft: `${6 + depth * 14}px` }}
-          className={`group flex items-center gap-1.5 rounded-[6px] py-1.5 pr-1.5 font-mono text-[12px] ${
+          className={`group flex items-center gap-1.5 rounded-[7px] py-1.5 pr-1.5 text-[13px] transition-colors duration-120 ${
             isDropOver
-              ? 'border border-dashed border-[#F2C811] bg-[rgb(79,18,32)] text-[#F4ECDC]'
-              : 'border border-transparent text-[#F4ECDC] hover:bg-[rgb(79,18,32)]'
+              ? 'border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+              : 'border border-transparent text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
           }`}
         >
           <button
             type="button"
             onClick={() => toggleExpand(folder.id)}
             aria-label={isExpanded ? `Collapse ${folder.title}` : `Expand ${folder.title}`}
-            className="ecs-btn-anim flex h-4 w-4 shrink-0 items-center justify-center text-[#8C8478] hover:text-[#F4ECDC]"
+            className="flex h-4 w-4 shrink-0 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
             <ChevronRight
-              className={`h-3.5 w-3.5 transition-transform duration-200 ease-out ${
-                isExpanded ? 'rotate-90 text-[#F4ECDC]' : 'rotate-0'
+              className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                isExpanded ? 'rotate-90 text-[var(--text-secondary)]' : 'rotate-0'
               }`}
-              strokeWidth={2.2}
+              strokeWidth={1.6}
             />
           </button>
 
           {isExpanded ? (
-            <FolderOpen
-              className="h-3.5 w-3.5 shrink-0 text-[#FF3B2F] transition-transform duration-200 group-hover:scale-110"
-              strokeWidth={2}
-            />
+            <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" strokeWidth={1.5} />
           ) : (
-            <Folder
-              className="h-3.5 w-3.5 shrink-0 text-[#FF3B2F] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"
-              strokeWidth={2}
-            />
+            <Folder className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" strokeWidth={1.5} />
           )}
 
           {renamingFolderId === folder.id ? (
@@ -581,14 +626,14 @@ export function BookmarkTreePopover({
                   }
                 }}
                 aria-label={t.renameFolder}
-                className="min-w-0 flex-1 border border-[#B00203] bg-[#070606] px-1.5 py-0.5 font-mono text-[11.5px] text-[#F4ECDC] outline-none"
+                className="min-w-0 flex-1 rounded-[5px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[12.5px] text-[var(--text-primary)] outline-none"
               />
               <button
                 type="submit"
                 aria-label={t.save}
-                className="flex h-5 w-5 shrink-0 items-center justify-center bg-[#F4ECDC] text-[#070606]"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-[var(--bg-hover)] text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
               >
-                <Check className="h-3 w-3" strokeWidth={2.6} />
+                <Check className="h-3 w-3" strokeWidth={2} />
               </button>
             </form>
           ) : (
@@ -597,10 +642,7 @@ export function BookmarkTreePopover({
               onClick={() => toggleExpand(folder.id)}
               className="flex min-w-0 flex-1 items-center gap-2 text-left"
             >
-              <span className="truncate font-bold">{folder.title}</span>
-              <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#8C8478]">
-                {subtreeCount}
-              </span>
+              <span className="truncate font-medium">{folder.title}</span>
             </button>
           )}
 
@@ -611,36 +653,36 @@ export function BookmarkTreePopover({
                 onClick={() => openCreateFolder(folder.id)}
                 aria-label={`${t.newSubfolder}: ${folder.title}`}
                 title={t.newSubfolder}
-                className="ecs-btn-anim ecs-folder-nudge flex h-5 w-5 items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                className="ecs-btn-anim flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
               >
-                <FolderPlus className="h-3 w-3" strokeWidth={2.2} />
+                <FolderPlus className="h-3 w-3" strokeWidth={1.5} />
               </button>
               <button
                 type="button"
                 onClick={() => openAddBookmark(folder.id)}
                 aria-label={`${t.addBookmarkHere}: ${folder.title}`}
                 title={t.addBookmarkHere}
-                className="ecs-btn-anim ecs-plus-spin flex h-5 w-5 items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                className="ecs-btn-anim flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
               >
-                <Plus className="h-3 w-3" strokeWidth={2.4} />
+                <Plus className="h-3 w-3" strokeWidth={1.6} />
               </button>
               <button
                 type="button"
                 onClick={() => startRename(folder)}
                 aria-label={`${t.renameFolder}: ${folder.title}`}
                 title={t.renameFolder}
-                className="ecs-btn-anim ecs-icon-pop flex h-5 w-5 items-center justify-center text-[#CFC6B4] hover:bg-[#1A1715] hover:text-[#F4ECDC]"
+                className="ecs-btn-anim flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
               >
-                <Pencil className="h-2.5 w-2.5" strokeWidth={2.2} />
+                <Pencil className="h-2.5 w-2.5" strokeWidth={1.6} />
               </button>
               <button
                 type="button"
                 onClick={() => onDeleteFolder(folder.id)}
                 aria-label={`${t.deleteFolder}: ${folder.title}`}
                 title={t.deleteFolder}
-                className="ecs-btn-anim ecs-trash-wiggle flex h-5 w-5 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                className="ecs-btn-anim flex h-5 w-5 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
               >
-                <Trash2 className="h-3 w-3" strokeWidth={2.2} />
+                <Trash2 className="h-3 w-3" strokeWidth={1.5} />
               </button>
             </div>
           )}
@@ -655,7 +697,7 @@ export function BookmarkTreePopover({
             <span
               aria-hidden="true"
               style={{ left: `${14 + depth * 14}px` }}
-              className="pointer-events-none absolute bottom-1 top-0 w-px bg-[rgba(244,236,220,0.1)]"
+              className="pointer-events-none absolute bottom-1 top-0 w-px bg-[var(--border-subtle)]"
             />
             {isCreatingHere && renderInlineFolderForm(depth + 1)}
             {isAddingBmHere && renderInlineBookmarkForm(depth + 1)}
@@ -667,7 +709,7 @@ export function BookmarkTreePopover({
               childBookmarks.length === 0 && (
                 <div
                   style={{ paddingLeft: `${28 + depth * 14}px` }}
-                  className="py-1 font-mono text-[10.5px] text-[#8C8478]"
+                  className="py-1 text-[12px] text-[var(--text-muted)]"
                 >
                   {t.emptyFolder}
                 </div>
@@ -693,8 +735,8 @@ export function BookmarkTreePopover({
   );
 
   return (
-    <div
-      role="dialog"
+    <aside
+      ref={panelRef}
       aria-label={t.bookmarkFolders}
       data-testid="bookmark-tree-popover"
       onMouseDown={(e) => e.stopPropagation()}
@@ -713,61 +755,66 @@ export function BookmarkTreePopover({
         e.preventDefault();
         handleDrop(e, undefined);
       }}
-      style={tabLayout === 'vertical' ? { left: `${verticalTabWidth + 6}px` } : undefined}
-      className={`pixel-popover ecs-popover-enter fixed z-50 flex w-[384px] max-w-[calc(100vw-24px)] flex-col overflow-hidden text-[#F4ECDC] ${
-        tabLayout === 'vertical'
-          ? 'top-[56px] max-h-[calc(100vh-76px)]'
-          : 'right-[88px] top-[90px] max-h-[calc(100vh-110px)]'
-      }`}
+      style={{ width: `${width}px` }}
+      className="relative flex h-full shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-chrome)] text-[var(--text-primary)] select-none"
     >
+      {/* Full-viewport drag shield mounted after 3px drag so <webview> never swallows pointer events and double-click still works */}
+      {isDragShieldActive && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[999] cursor-col-resize bg-transparent"
+        />
+      )}
+
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-[rgba(244,236,220,0.1)] px-3.5 py-2.5">
-        <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#8C8478]">
-          <Folder className="h-3.5 w-3.5 text-[#FF3B2F]" strokeWidth={2.2} />
-          <span>{t.foldersTitle}</span>
-          <span className="font-bold tabular-nums text-[#F4ECDC]">{folders.length}</span>
+      <div className="flex h-[38px] min-w-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3">
+        <div className="flex min-w-0 items-center gap-2 text-[12px] font-medium text-[var(--text-secondary)]">
+          <Folder className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" strokeWidth={1.5} />
+          <span className="truncate">{t.foldersTitle}</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
             onClick={() => openCreateFolder(undefined)}
             data-testid="create-root-folder-btn"
-            className="ecs-btn-anim ecs-folder-nudge pixel-btn-sm flex items-center gap-1 bg-[#F4ECDC] px-2 py-1 font-mono text-[10.5px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+            title={t.folderBtn}
+            aria-label={t.folderBtn}
+            className="ecs-btn-anim flex h-[26px] items-center gap-1 rounded-[6px] px-2 text-[12px] font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <FolderPlus className="h-3 w-3" strokeWidth={2.3} />
-            <span>{t.folderBtn}</span>
+            <FolderPlus className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span className="hidden sm:inline">{t.folderBtn}</span>
           </button>
           <button
             type="button"
             onClick={() => openAddBookmark(undefined)}
             aria-label={t.addBookmark}
             title={t.addBookmark}
-            className="ecs-btn-anim ecs-plus-spin pixel-btn-sm flex h-[24px] w-[24px] items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:border-[#B00203] hover:bg-[#B00203]"
+            className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.3} />
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
           </button>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="ecs-btn-anim ecs-x-spin flex h-[24px] w-[24px] items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <X className="h-3.5 w-3.5" strokeWidth={2.2} />
+            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
       {/* Filter input */}
-      <div className="border-b border-[rgba(244,236,220,0.08)] px-3 py-2">
-        <div className="flex items-center gap-2 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 focus-within:border-[#B00203]">
-          <Search className="h-3.5 w-3.5 shrink-0 text-[#8C8478]" />
+      <div className="px-2.5 pb-1.5 pt-2.5">
+        <div className="flex items-center gap-2 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 focus-within:border-[var(--border-strong)]">
+          <Search className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.filterFoldersPlaceholder}
             aria-label={t.filterFoldersPlaceholder}
-            className="ecs-bare-input w-full bg-transparent font-mono text-[11.5px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478]"
+            className="ecs-bare-input w-full bg-transparent text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
           />
         </div>
       </div>
@@ -780,7 +827,6 @@ export function BookmarkTreePopover({
           e.preventDefault();
           e.stopPropagation();
           e.dataTransfer.dropEffect = dragItem ? 'move' : 'copy';
-          // Only claim root when truly outside folder rows/branches (avoids nested drag flicker)
           const targetEl = e.target instanceof Element ? e.target : null;
           if (!targetEl || !targetEl.closest('[data-testid^="bookmark-folder-"]')) {
             setDropTargetId((prev) => (prev === null ? prev : null));
@@ -793,8 +839,8 @@ export function BookmarkTreePopover({
           if (targetEl && targetEl.closest('[data-testid^="bookmark-folder-"]')) return;
           handleDrop(e, undefined);
         }}
-        className={`pixel-scroll min-h-[220px] flex-1 overflow-y-auto p-1.5 ${
-          isRootDropOver ? 'bg-[rgb(79,18,32)]/20 outline-1 outline-dashed outline-[#F2C811] -outline-offset-1' : ''
+        className={`ecs-scroll min-h-0 flex-1 overflow-y-auto p-1.5 ${
+          isRootDropOver ? 'bg-[var(--accent-soft)]/50 outline-1 outline-[var(--accent)] -outline-offset-1' : ''
         }`}
       >
         {creatingFolderParentId === null && renderInlineFolderForm(0)}
@@ -803,8 +849,8 @@ export function BookmarkTreePopover({
         {rootFolders.map((folder) => renderFolderBranch(folder, 0))}
 
         {rootBookmarks.length > 0 && (
-          <div className={rootFolders.length > 0 ? 'mt-2 border-t border-[rgba(244,236,220,0.08)] pt-1.5' : ''}>
-            <div className="px-2 pb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8478]">
+          <div className={rootFolders.length > 0 ? 'mt-2 border-t border-[var(--border-subtle)] pt-1.5' : ''}>
+            <div className="px-2 pb-1 text-[11.5px] font-medium text-[var(--text-muted)]">
               {t.unsorted}
             </div>
             {rootBookmarks.map((bm) => renderBookmarkRow(bm, 0))}
@@ -812,27 +858,53 @@ export function BookmarkTreePopover({
         )}
 
         {!hasVisibleContent && creatingFolderParentId === undefined && addingBookmarkFolderId === undefined && (
-          <div className="px-3 py-8 text-center font-mono text-[11.5px] text-[#8C8478]">
+          <div className="px-3 py-8 text-center text-[12.5px] text-[var(--text-muted)]">
             {t.noMatchingFolders}
           </div>
         )}
       </div>
 
-      {/* Footer hint (fixed height — live drop target never causes layout shift) */}
-      <div className="flex items-center justify-between gap-2 border-t border-[rgba(244,236,220,0.08)] px-3.5 py-2 font-mono text-[10px] text-[#8C8478]">
+      {/* Subtle contextual drag hint only when actively dragging */}
+      {dropTargetId !== undefined && (
+        <div className="border-t border-[var(--border-subtle)] px-3 py-1.5 text-[11.5px] text-[var(--accent)]">
+          <span className="truncate block">
+            {activeDropFolder
+              ? t.dropIntoFolder(activeDropFolder.title)
+              : t.dropIntoRoot}
+          </span>
+        </div>
+      )}
+
+      {/* Right-edge interactive resize handle */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={t.resizeBookmarkPanel}
+        aria-valuemin={BOOKMARK_PANEL_MIN_WIDTH}
+        aria-valuemax={BOOKMARK_PANEL_MAX_WIDTH}
+        aria-valuenow={width}
+        tabIndex={0}
+        data-testid="bookmark-panel-resizer"
+        title={t.resizeBookmarkPanel}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          dragOriginXRef.current = e.clientX;
+          setIsResizing(true);
+        }}
+        onDoubleClick={() => onResizeWidth(BOOKMARK_PANEL_DEFAULT_WIDTH)}
+        onKeyDown={handleResizerKeyDown}
+        className="group/resizer absolute inset-y-0 -right-[4px] z-30 w-[8px] cursor-col-resize outline-none"
+      >
         <span
-          className={`min-w-0 truncate ${
-            dropTargetId !== undefined ? 'font-bold text-[#F2C811]' : ''
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 left-[3px] w-[2px] transition-colors duration-150 ${
+            isResizing
+              ? 'bg-[var(--accent)]'
+              : 'bg-transparent group-hover/resizer:bg-[var(--border-strong)] group-focus-visible/resizer:bg-[var(--accent)]'
           }`}
-        >
-          {activeDropFolder
-            ? t.dropIntoFolder(activeDropFolder.title)
-            : isRootDropOver
-              ? t.dropIntoRoot
-              : t.dragToOrganize}
-        </span>
-        <span className="shrink-0 tabular-nums text-[#CFC6B4]">{t.savedCount(bookmarks.length)}</span>
+        />
       </div>
-    </div>
+    </aside>
   );
 }

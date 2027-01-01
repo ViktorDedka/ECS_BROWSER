@@ -73,7 +73,7 @@ describe('keybindings helpers', () => {
     assert.equal(formatComboDisplay('Ctrl+Space', 'en'), 'Ctrl + Space');
   });
 
-  it('sanitizes persisted keybindings and migrates untouched v1 wheel defaults to v2', () => {
+  it('sanitizes persisted keybindings and migrates untouched v1/v2 defaults to v3', () => {
     const clean = sanitizeKeybindings(
       [
         { id: 'scrollBookmarksWheel', combo: 'shift+alt+wheel', enabled: false },
@@ -83,7 +83,7 @@ describe('keybindings helpers', () => {
         { id: 'unknownAction', combo: 'Ctrl+Q', enabled: true }, // ignored
         { id: 'scrollBookmarksWheel', combo: 'Ctrl+Wheel', enabled: true }, // duplicate ignored
       ],
-      2,
+      3,
     );
 
     const scrollBm = clean.find((e) => e.id === 'scrollBookmarksWheel');
@@ -100,24 +100,28 @@ describe('keybindings helpers', () => {
 
     assert.equal(clean.length, DEFAULT_KEYBINDINGS.length);
 
-    // v1 profile with old defaults swaps cleanly so Alt+Wheel cycles tabs
+    // v1 profile with old defaults upgrades cleanly to v3 (Alt+Wheel cycles tabs, Ctrl+B toggles folders)
     const migrated = sanitizeKeybindings([
       { id: 'scrollBookmarksWheel', combo: 'Alt+Wheel', enabled: true },
       { id: 'cycleTabsWheel', combo: 'Alt+Shift+Wheel', enabled: true },
+      { id: 'openBookmarkFolders', combo: 'Ctrl+Shift+O', enabled: true },
     ]);
     assert.equal(migrated.find((e) => e.id === 'cycleTabsWheel')?.combo, 'Alt+Wheel');
     assert.equal(migrated.find((e) => e.id === 'scrollBookmarksWheel')?.combo, 'Alt+Shift+Wheel');
+    assert.equal(migrated.find((e) => e.id === 'openBookmarkFolders')?.combo, 'Ctrl+B');
 
-    // v2 profile keeps user's deliberate choice untouched
-    const keptV2 = sanitizeKeybindings(
+    // v3 profile keeps user's deliberate choices untouched
+    const keptV3 = sanitizeKeybindings(
       [
         { id: 'scrollBookmarksWheel', combo: 'Alt+Wheel', enabled: true },
         { id: 'cycleTabsWheel', combo: 'Alt+Shift+Wheel', enabled: true },
+        { id: 'openBookmarkFolders', combo: 'Ctrl+Shift+O', enabled: true },
       ],
-      2,
+      3,
     );
-    assert.equal(keptV2.find((e) => e.id === 'scrollBookmarksWheel')?.combo, 'Alt+Wheel');
-    assert.equal(keptV2.find((e) => e.id === 'cycleTabsWheel')?.combo, 'Alt+Shift+Wheel');
+    assert.equal(keptV3.find((e) => e.id === 'scrollBookmarksWheel')?.combo, 'Alt+Wheel');
+    assert.equal(keptV3.find((e) => e.id === 'cycleTabsWheel')?.combo, 'Alt+Shift+Wheel');
+    assert.equal(keptV3.find((e) => e.id === 'openBookmarkFolders')?.combo, 'Ctrl+Shift+O');
   });
 
   it('detects conflicts only among enabled bindings and matches accurately', () => {
@@ -135,6 +139,7 @@ describe('keybindings helpers', () => {
     assert.equal(matchesKeybinding({ id: 'newTab', combo: 'Ctrl+T', enabled: false }, 'Ctrl+T'), false);
     assert.equal(findActionForCombo(DEFAULT_KEYBINDINGS, 'Alt+Wheel', 'wheel'), 'cycleTabsWheel');
     assert.equal(findActionForCombo(DEFAULT_KEYBINDINGS, 'Alt+Shift+Wheel', 'wheel'), 'scrollBookmarksWheel');
+    assert.equal(findActionForCombo(DEFAULT_KEYBINDINGS, 'Ctrl+B', 'keyboard'), 'openBookmarkFolders');
     assert.equal(findActionForCombo(DEFAULT_KEYBINDINGS, 'Alt+Wheel', 'keyboard'), null);
   });
 

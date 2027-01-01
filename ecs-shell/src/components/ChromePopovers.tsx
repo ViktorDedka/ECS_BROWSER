@@ -62,9 +62,9 @@ import { getShellStrings, localizeTabTitle } from '../utils/i18n';
 import { EcsSelect } from './EcsSelect';
 import { FaviconIcon, SearchEngineIcon } from './FaviconIcon';
 
-const POPOVER_BASE = 'pixel-popover ecs-popover-enter z-50 text-[#F4ECDC]';
+const POPOVER_BASE = 'ecs-popover ecs-popover-enter z-50 rounded-[10px] text-[var(--text-primary)]';
 const MENU_ROW = 'ecs-menu-row';
-const KICKER = 'font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#8C8478]';
+const SECTION_LABEL = 'text-[12px] font-medium text-[var(--text-secondary)]';
 
 interface OmniboxSuggestionsProps {
   suggestions: OmniboxSuggestion[];
@@ -81,9 +81,9 @@ export function OmniboxSuggestions({
   suggestions,
   selectedIndex,
   locale,
-  topOffset = 90,
-  leftOffset = 118,
-  rightOffset = 225,
+  topOffset = 86,
+  leftOffset = 112,
+  rightOffset = 220,
   onSelect,
   onHover,
 }: OmniboxSuggestionsProps) {
@@ -114,10 +114,10 @@ export function OmniboxSuggestions({
               onSelect(item);
             }}
             onMouseEnter={() => onHover(idx)}
-            className={`flex w-full items-center gap-3 rounded-[6px] px-2.5 py-2 text-left font-mono text-[12px] transition-colors ${
+            className={`flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-[13px] transition-colors duration-120 ${
               isSelected
-                ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
-                : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">
@@ -127,21 +127,22 @@ export function OmniboxSuggestions({
                 className="h-[14px] w-[14px]"
               />
             </span>
-            <span className="min-w-0 flex-1 truncate font-bold text-[#F4ECDC]">
+            <span className="min-w-0 flex-1 truncate font-medium text-[var(--text-primary)]">
               {item.title}
             </span>
-            <span className="max-w-[260px] shrink-0 truncate text-[11px] text-[#8C8478]">
+            <span className="max-w-[260px] shrink-0 truncate font-mono text-[11.5px] text-[var(--text-muted)]">
               {item.subtitle}
             </span>
             {item.kind === 'tab' && (
-              <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#FF3B2F] whitespace-nowrap">
+              <span className="shrink-0 whitespace-nowrap text-[11.5px] font-medium text-[var(--accent)]">
                 {t.switchToTab}
               </span>
             )}
             {item.kind === 'bookmark' && (
               <Star
-                className="h-3 w-3 shrink-0 text-[#FF3B2F]"
-                fill="#B00203"
+                className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                fill="currentColor"
+                strokeWidth={1.5}
                 aria-hidden="true"
               />
             )}
@@ -254,7 +255,7 @@ export function ChromePopovers({
   const t = getShellStrings(locale);
   const allEngines = getAllSearchEngines(customSearchEngines);
   const isVertical = tabLayout === 'vertical';
-  const popoverTop = isVertical ? 'top-[48px]' : 'top-[90px]';
+  const popoverTop = isVertical ? 'top-[48px]' : 'top-[88px]';
   const urlParts = parseUrlParts(activeTab.url);
   const canOpenExternal = /^https?:\/\//i.test(activeTab.url);
 
@@ -263,75 +264,63 @@ export function ChromePopovers({
       <div
         role="dialog"
         aria-label={t.aboutEcsShell}
-        className={`${POPOVER_BASE} absolute left-2.5 top-[46px] w-[320px] p-4`}
+        className={`${POPOVER_BASE} absolute left-2.5 top-[44px] w-[312px] p-4`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span
-                className="font-pixel text-[14px] uppercase tracking-[0.04em] text-[#F4ECDC]"
-                style={{ textShadow: '2px 2px 0 var(--blood)' }}
-              >
-                ECS
-              </span>
-              <span
-                aria-hidden="true"
-                className="inline-flex h-[11px] w-[11px] items-center justify-center rounded-full bg-[#B00203] font-mono text-[7px] font-bold leading-none text-[#F4ECDC]"
-              >
-                ®
+              <span className="h-[7px] w-[7px] rounded-full bg-[var(--accent)]" aria-hidden="true" />
+              <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                ECS Shell
               </span>
             </div>
-            <div className={`${KICKER} mt-1.5`}>{t.electronDesktopBrowser}</div>
+            <div className="mt-1 text-[12px] text-[var(--text-muted)]">{t.electronDesktopBrowser}</div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="ecs-btn-anim ecs-x-spin flex h-6 w-6 items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <X className="h-3.5 w-3.5" strokeWidth={2.2} />
+            <X className="h-3.5 w-3.5" strokeWidth={1.6} />
           </button>
         </div>
 
-        <div className="mt-4 space-y-2 border-t border-[rgba(244,236,220,0.1)] pt-3 font-mono text-[12px]">
-          <div className="flex items-center justify-between text-[#CFC6B4]">
+        <div className="mt-3.5 space-y-2 border-t border-[var(--border-subtle)] pt-3 text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--text-secondary)]">
             <span>{t.rendererLabel}</span>
-            <span className="font-bold text-[#F4ECDC]">&lt;webview&gt; persist:ecs</span>
+            <span className="font-mono text-[12px] text-[var(--text-primary)]">&lt;webview&gt; persist:ecs</span>
           </div>
           {appInfo ? (
             <>
-              <div className="flex items-center justify-between text-[#CFC6B4]">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span>{t.appLabel}</span>
-                <span className="tabular-nums font-bold text-[#F4ECDC]">{appInfo.version}</span>
+                <span className="font-mono text-[12px] tabular-nums text-[var(--text-primary)]">{appInfo.version}</span>
               </div>
-              <div className="flex items-center justify-between text-[#CFC6B4]">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span>Electron</span>
-                <span className="tabular-nums font-bold text-[#FF3B2F]">{appInfo.electron}</span>
+                <span className="font-mono text-[12px] tabular-nums text-[var(--text-primary)]">{appInfo.electron}</span>
               </div>
-              <div className="flex items-center justify-between text-[#CFC6B4]">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span>Chromium</span>
-                <span className="tabular-nums text-[#F4ECDC]">{appInfo.chrome}</span>
+                <span className="font-mono text-[12px] tabular-nums text-[var(--text-primary)]">{appInfo.chrome}</span>
               </div>
-              <div className="flex items-center justify-between text-[#CFC6B4]">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span>Node.js</span>
-                <span className="tabular-nums text-[#F4ECDC]">{appInfo.node}</span>
+                <span className="font-mono text-[12px] tabular-nums text-[var(--text-primary)]">{appInfo.node}</span>
               </div>
-              <div className="flex items-center justify-between text-[#CFC6B4]">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span>{t.platformLabel}</span>
-                <span className="text-[#F4ECDC]">
+                <span className="font-mono text-[12px] text-[var(--text-primary)]">
                   {appInfo.platform} / {appInfo.arch}
                 </span>
               </div>
             </>
           ) : (
-            <div className="text-[11px] text-[#8C8478]">
+            <div className="text-[12px] text-[var(--text-muted)]">
               {t.runElectronHint}
             </div>
           )}
-          <div className="flex items-center justify-between text-[#CFC6B4]">
-            <span>{t.openTabsCount}</span>
-            <span className="tabular-nums font-bold text-[#F4ECDC]">{tabs.length}</span>
-          </div>
         </div>
       </div>
     );
@@ -339,18 +328,18 @@ export function ChromePopovers({
 
   if (activePopover === 'tabSearch') {
     const filtered = tabs.filter(
-      (t) =>
-        t.title.toLowerCase().includes(tabQuery.trim().toLowerCase()) ||
-        t.url.toLowerCase().includes(tabQuery.trim().toLowerCase()),
+      (item) =>
+        item.title.toLowerCase().includes(tabQuery.trim().toLowerCase()) ||
+        item.url.toLowerCase().includes(tabQuery.trim().toLowerCase()),
     );
     return (
       <div
         role="dialog"
         aria-label={t.searchOpenTabs}
-        className={`${POPOVER_BASE} absolute right-[136px] top-[46px] w-[328px] overflow-hidden`}
+        className={`${POPOVER_BASE} absolute right-[132px] top-[44px] w-[320px] overflow-hidden`}
       >
-        <div className="flex items-center gap-2 border-b border-[rgba(244,236,220,0.1)] px-3 py-2.5">
-          <Search className="h-3.5 w-3.5 text-[#8C8478]" />
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-3 py-2.5">
+          <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
           <input
             type="text"
             autoFocus
@@ -358,12 +347,12 @@ export function ChromePopovers({
             onChange={(e) => setTabQuery(e.target.value)}
             placeholder={t.filterOpenTabs}
             aria-label={t.filterOpenTabs}
-            className="ecs-bare-input w-full bg-transparent font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478]"
+            className="ecs-bare-input w-full bg-transparent text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
           />
         </div>
-        <div className="pixel-scroll max-h-[280px] overflow-y-auto p-1.5">
+        <div className="ecs-scroll max-h-[280px] overflow-y-auto p-1.5">
           {filtered.length === 0 ? (
-            <div className="px-3 py-6 text-center font-mono text-[11.5px] text-[#8C8478]">
+            <div className="px-3 py-6 text-center text-[12.5px] text-[var(--text-muted)]">
               {t.noMatchingTabs}
             </div>
           ) : (
@@ -372,8 +361,8 @@ export function ChromePopovers({
               return (
                 <div
                   key={tab.id}
-                  className={`ecs-menu-row group flex items-center gap-2 px-2.5 py-2 font-mono text-[12px] ${
-                    isActive ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]' : 'text-[#CFC6B4]'
+                  className={`ecs-menu-row group flex items-center gap-2 px-2.5 py-2 text-[13px] ${
+                    isActive ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
                   }`}
                 >
                   <button
@@ -389,17 +378,19 @@ export function ChromePopovers({
                       faviconUrl={tab.faviconUrl}
                       className="h-3.5 w-3.5 shrink-0"
                     />
-                    <span className="truncate font-bold">{localizeTabTitle(tab, locale)}</span>
-                    {tab.sleeping && <Moon className="h-3 w-3 shrink-0 text-[#8C8478]" />}
+                    <span className="truncate font-medium text-[var(--text-primary)]">
+                      {localizeTabTitle(tab, locale)}
+                    </span>
+                    {tab.sleeping && <Moon className="h-3 w-3 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />}
                   </button>
                   {!tab.pinned && (
                     <button
                       type="button"
                       onClick={() => onCloseTab(tab.id)}
                       aria-label={`${t.closeTab}: ${tab.title}`}
-                      className="ecs-btn-anim ecs-x-spin flex h-5 w-5 shrink-0 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                      className="ecs-btn-anim flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                     >
-                      <X className="h-3 w-3" />
+                      <X className="h-3 w-3" strokeWidth={1.6} />
                     </button>
                   )}
                 </div>
@@ -421,34 +412,34 @@ export function ChromePopovers({
       <div
         role="dialog"
         aria-label={t.siteInfoLabel}
-        className={`${POPOVER_BASE} absolute ${isVertical ? 'left-[208px]' : 'left-[118px]'} ${popoverTop} w-[332px]`}
+        className={`${POPOVER_BASE} absolute ${isVertical ? 'left-[208px]' : 'left-[112px]'} ${popoverTop} w-[332px]`}
       >
-        <div className="border-b border-[rgba(244,236,220,0.1)] px-4 py-3">
+        <div className="border-b border-[var(--border-subtle)] px-4 py-3">
           <div className="flex items-center gap-2">
             {urlParts.security === 'secure' && (
-              <Lock className="h-4 w-4 text-[#F4ECDC]" strokeWidth={2.2} />
+              <Lock className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.6} />
             )}
             {urlParts.security === 'internal' && (
-              <ShieldCheck className="h-4 w-4 text-[#FF3B2F]" strokeWidth={2.2} />
+              <ShieldCheck className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.6} />
             )}
             {urlParts.security === 'insecure' && (
-              <AlertTriangle className="h-4 w-4 text-[#FF3B2F]" strokeWidth={2.2} />
+              <AlertTriangle className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.6} />
             )}
-            <span className="truncate font-mono text-[12.5px] font-bold text-[#F4ECDC]">
+            <span className="truncate font-mono text-[12.5px] font-medium text-[var(--text-primary)]">
               {urlParts.host || activeTab.url}
             </span>
           </div>
-          <p className="mt-1.5 font-mono text-[11px] leading-snug text-[#8C8478]">
+          <p className="mt-1.5 text-[12px] leading-snug text-[var(--text-muted)]">
             {urlParts.security === 'secure' && t.httpsDesc}
             {urlParts.security === 'internal' && t.internalDesc}
             {urlParts.security === 'insecure' && t.insecureDesc}
           </p>
         </div>
 
-        <div className="space-y-2.5 px-4 py-3 font-mono text-[12px]">
+        <div className="space-y-2.5 px-4 py-3 text-[13px]">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[#CFC6B4]">
-              <Camera className="h-3.5 w-3.5 text-[#8C8478]" />
+            <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+              <Camera className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               {t.permCamera}
             </span>
             <EcsSelect
@@ -461,8 +452,8 @@ export function ChromePopovers({
             />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[#CFC6B4]">
-              <Mic className="h-3.5 w-3.5 text-[#8C8478]" />
+            <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+              <Mic className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               {t.permMicrophone}
             </span>
             <EcsSelect
@@ -475,8 +466,8 @@ export function ChromePopovers({
             />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[#CFC6B4]">
-              <Bell className="h-3.5 w-3.5 text-[#8C8478]" />
+            <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+              <Bell className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               {t.permNotifications}
             </span>
             <EcsSelect
@@ -495,9 +486,9 @@ export function ChromePopovers({
                 onOpenExternal(activeTab.url);
                 onClose();
               }}
-              className={`ecs-mi-upright mt-1 flex w-full items-center gap-2 border-t border-[rgba(244,236,220,0.08)] pt-2.5 text-[#CFC6B4] ${MENU_ROW} px-1.5 py-1.5`}
+              className={`mt-1 flex w-full items-center gap-2 border-t border-[var(--border-subtle)] px-2 py-2 pt-2.5 text-[13px] text-[var(--text-secondary)] ${MENU_ROW}`}
             >
-              <ExternalLink className="h-3.5 w-3.5 text-[#FF3B2F]" />
+              <ExternalLink className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               <span>{t.openInSystemBrowser}</span>
             </button>
           )}
@@ -511,12 +502,12 @@ export function ChromePopovers({
       <div
         role="menu"
         aria-label={t.defaultSearchTitle}
-        className={`${POPOVER_BASE} absolute ${isVertical ? 'left-[240px]' : 'left-[150px]'} ${popoverTop} w-[262px] overflow-hidden p-1.5`}
+        className={`${POPOVER_BASE} absolute ${isVertical ? 'left-[240px]' : 'left-[144px]'} ${popoverTop} w-[256px] overflow-hidden p-1.5`}
       >
-        <div className={`${KICKER} border-b border-[rgba(244,236,220,0.1)] px-2.5 pb-2 pt-1`}>
+        <div className={`${SECTION_LABEL} border-b border-[var(--border-subtle)] px-2.5 pb-2 pt-1`}>
           {t.defaultSearchTitle}
         </div>
-        <div className="pixel-scroll max-h-[320px] overflow-y-auto overflow-x-hidden pr-1 pt-1">
+        <div className="ecs-scroll max-h-[320px] overflow-y-auto overflow-x-hidden pr-0.5 pt-1">
           {allEngines.map((engine) => {
             const isSelected = engine.id === searchEngineId;
             return (
@@ -529,21 +520,21 @@ export function ChromePopovers({
                   onSelectSearchEngine(engine.id);
                   onClose();
                 }}
-                className={`ecs-menu-row flex w-full items-center gap-2.5 px-2.5 py-2 text-left font-mono text-[12px] ${
-                  isSelected ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]' : 'text-[#CFC6B4]'
+                className={`ecs-menu-row flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-[13px] ${
+                  isSelected ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
                 }`}
               >
                 <SearchEngineIcon engineId={engine.id} className="h-[15px] w-[15px] shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-bold leading-tight text-[#F4ECDC]">
+                  <div className="truncate font-medium leading-tight text-[var(--text-primary)]">
                     {engine.name}
                   </div>
-                  <div className="truncate text-[10.5px] leading-tight text-[#8C8478]">
+                  <div className="truncate font-mono text-[11px] leading-tight text-[var(--text-muted)]">
                     {engine.domain}
                   </div>
                 </div>
                 {isSelected && (
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#FF3B2F]" strokeWidth={2.6} />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.8} />
                 )}
               </button>
             );
@@ -558,31 +549,31 @@ export function ChromePopovers({
       <div
         role="dialog"
         aria-label={t.zoomLevel}
-        className={`${POPOVER_BASE} absolute ${isVertical ? 'right-[300px]' : 'right-[170px]'} ${popoverTop} flex items-center gap-2 px-3 py-2.5`}
+        className={`${POPOVER_BASE} absolute ${isVertical ? 'right-[300px]' : 'right-[170px]'} ${popoverTop} flex items-center gap-1.5 px-2.5 py-2`}
       >
         <button
           type="button"
           onClick={() => onZoomStep('out')}
           aria-label={t.zoomOut}
-          className="ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-7 w-7 items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:bg-[#B00203]"
+          className="ecs-btn-anim flex h-7 w-7 items-center justify-center rounded-[7px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          <Minus className="h-3.5 w-3.5" />
+          <Minus className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
-        <span className="min-w-[48px] text-center font-mono text-[12px] font-bold tabular-nums text-[#F4ECDC]">
+        <span className="min-w-[48px] text-center font-mono text-[12.5px] font-medium tabular-nums text-[var(--text-primary)]">
           {activeTab.zoom}%
         </span>
         <button
           type="button"
           onClick={() => onZoomStep('in')}
           aria-label={t.zoomIn}
-          className="ecs-btn-anim ecs-plus-spin pixel-btn-sm flex h-7 w-7 items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:bg-[#B00203]"
+          className="ecs-btn-anim flex h-7 w-7 items-center justify-center rounded-[7px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
         <button
           type="button"
           onClick={() => onZoomStep('reset')}
-          className="ecs-btn-anim pixel-btn-sm ml-1 bg-[#F4ECDC] px-2.5 py-1 font-mono text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+          className="ecs-btn-anim ml-1 rounded-[7px] bg-[var(--bg-surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           {t.reset}
         </button>
@@ -605,51 +596,46 @@ export function ChromePopovers({
           }}
           className={`${POPOVER_BASE} absolute ${isVertical ? 'right-[196px]' : 'right-[64px]'} ${popoverTop} w-[340px] overflow-hidden`}
         >
-          <div className="flex items-center justify-between border-b border-[rgba(244,236,220,0.1)] px-3.5 py-2.5">
-            <div className={`flex items-center gap-2 ${KICKER}`}>
-              <Bookmark className="h-3.5 w-3.5 text-[#FF3B2F]" />
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+            <div className={`flex items-center gap-2 ${SECTION_LABEL}`}>
+              <Bookmark className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               <span>{t.bookmarks}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onOpenPopover('bookmarkTree')}
-                className="ecs-btn-anim ecs-folder-nudge pixel-btn-sm flex items-center gap-1 border border-[#2A2522] bg-[#1A1715] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#CFC6B4] hover:border-[#B00203] hover:bg-[#B00203] hover:text-[#F4ECDC]"
-              >
-                <Folder className="h-3 w-3" />
-                <span>{t.foldersBtn}</span>
-              </button>
-              <span className="font-mono text-[11px] font-bold tabular-nums text-[#F4ECDC]">
-                {bookmarks.length}
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={() => onOpenPopover('bookmarkTree')}
+              className="ecs-btn-anim flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            >
+              <Folder className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>{t.foldersBtn}</span>
+            </button>
           </div>
-          <div className="border-b border-[rgba(244,236,220,0.08)] px-3 py-2">
+          <div className="border-b border-[var(--border-subtle)] px-3 py-2">
             <input
               type="text"
               value={bookmarkQuery}
               onChange={(e) => setBookmarkQuery(e.target.value)}
               placeholder={t.searchBookmarksPlaceholder}
               aria-label={t.searchBookmarksPlaceholder}
-              className="ecs-bare-input w-full border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478] focus:border-[#B00203]"
+              className="ecs-bare-input w-full rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
             />
           </div>
           <div
             data-testid="bookmarks-scroll-list"
-            className="pixel-scroll max-h-[300px] overflow-y-auto p-1.5"
+            className="ecs-scroll max-h-[300px] overflow-y-auto p-1.5"
           >
             {bookmarkFolders.length > 0 && !q && (
-              <div className="flex flex-wrap items-center gap-3 px-2.5 pb-1.5 pt-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#8C8478]">
+              <div className="flex flex-wrap items-center gap-2.5 px-2.5 pb-1.5 pt-0.5 text-[12px] text-[var(--text-muted)]">
                 {bookmarkFolders.slice(0, 6).map((folder) => (
                   <span key={folder.id} className="flex items-center gap-1">
-                    <Folder className="h-3 w-3 text-[#FF3B2F]" />
+                    <Folder className="h-3 w-3 text-[var(--text-muted)]" strokeWidth={1.5} />
                     {folder.title}
                   </span>
                 ))}
               </div>
             )}
             {visible.length === 0 ? (
-              <div className="px-3 py-6 text-center font-mono text-[12px] text-[#8C8478]">
+              <div className="px-3 py-6 text-center text-[12.5px] text-[var(--text-muted)]">
                 {bookmarks.length === 0 ? t.noBookmarksHint : t.noBookmarksMatch}
               </div>
             ) : (
@@ -675,7 +661,7 @@ export function ChromePopovers({
                     e.preventDefault();
                     setBmContextMenu({ bookmark: bm, x: e.clientX, y: e.clientY });
                   }}
-                  className={`group flex items-center gap-2.5 px-2.5 py-2 font-mono text-[12px] ${MENU_ROW}`}
+                  className={`group flex items-center gap-2.5 px-2.5 py-2 text-[13px] ${MENU_ROW}`}
                 >
                   <button
                     type="button"
@@ -691,17 +677,17 @@ export function ChromePopovers({
                   >
                     <FaviconIcon favicon={bm.favicon} faviconUrl={bm.faviconUrl} className="h-3.5 w-3.5 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-bold text-[#F4ECDC]">{bm.title}</div>
-                      <div className="truncate text-[10.5px] text-[#8C8478]">{bm.url}</div>
+                      <div className="truncate font-medium text-[var(--text-primary)]">{bm.title}</div>
+                      <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">{bm.url}</div>
                     </div>
                   </button>
                   <button
                     type="button"
                     onClick={() => onRemoveBookmark(bm.id)}
                     aria-label={`${t.removeBookmark}: ${bm.title}`}
-                    className="ecs-btn-anim ecs-trash-wiggle flex h-6 w-6 shrink-0 items-center justify-center text-[#8C8478] opacity-0 transition-opacity hover:bg-[#B00203] hover:text-[#F4ECDC] group-hover:opacity-100"
+                    className="ecs-btn-anim flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] text-[var(--text-muted)] opacity-0 transition-opacity hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] group-hover:opacity-100"
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               ))
@@ -719,7 +705,7 @@ export function ChromePopovers({
             }}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className={`${POPOVER_BASE} fixed w-[208px] p-1.5 font-mono text-[12px]`}
+            className={`${POPOVER_BASE} fixed w-[212px] p-1.5 text-[13px]`}
           >
             <button
               type="button"
@@ -729,9 +715,9 @@ export function ChromePopovers({
                 setBmContextMenu(null);
                 onClose();
               }}
-              className={`ecs-mi-plus flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#F4ECDC] ${MENU_ROW}`}
+              className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-primary)] ${MENU_ROW}`}
             >
-              <Plus className="h-3.5 w-3.5 text-[#FF3B2F]" />
+              <Plus className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               {t.openInNewTab}
             </button>
             <button
@@ -742,16 +728,16 @@ export function ChromePopovers({
                 setBmContextMenu(null);
                 onClose();
               }}
-              className={`ecs-mi-slide flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#F4ECDC] ${MENU_ROW}`}
+              className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-primary)] ${MENU_ROW}`}
             >
               {tabLayout === 'vertical' ? (
-                <PanelTop className="h-3.5 w-3.5 text-[#FF3B2F]" />
+                <PanelTop className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               ) : (
-                <PanelLeft className="h-3.5 w-3.5 text-[#FF3B2F]" />
+                <PanelLeft className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               )}
               {tabLayout === 'vertical' ? t.horizontalTabs : t.verticalTabs}
             </button>
-            <div className="my-1 h-px bg-[rgba(244,236,220,0.08)]" />
+            <div className="my-1 h-px bg-[var(--border-subtle)]" />
             <button
               type="button"
               role="menuitem"
@@ -759,9 +745,9 @@ export function ChromePopovers({
                 onRemoveBookmark(bmContextMenu.bookmark.id);
                 setBmContextMenu(null);
               }}
-              className={`ecs-mi-trash flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#CFC6B4] ${MENU_ROW}`}
+              className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] ${MENU_ROW}`}
             >
-              <Trash2 className="h-3.5 w-3.5 text-[#8C8478]" />
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
               {t.removeBookmark}
             </button>
           </div>
@@ -777,24 +763,24 @@ export function ChromePopovers({
         aria-label={t.history}
         className={`${POPOVER_BASE} absolute ${isVertical ? 'right-[166px]' : 'right-[36px]'} ${popoverTop} w-[348px] overflow-hidden`}
       >
-        <div className="flex items-center justify-between border-b border-[rgba(244,236,220,0.1)] px-3.5 py-2.5">
-          <div className={`flex items-center gap-2 ${KICKER}`}>
-            <Clock className="h-3.5 w-3.5 text-[#FF3B2F]" />
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+          <div className={`flex items-center gap-2 ${SECTION_LABEL}`}>
+            <Clock className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
             <span>{t.history}</span>
           </div>
           {history.length > 0 && (
             <button
               type="button"
               onClick={onClearHistory}
-              className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#CFC6B4] underline decoration-[#B00203] underline-offset-4 hover:text-[#F4ECDC] hover:decoration-[#F2C811]"
+              className="ecs-btn-anim rounded-[6px] px-2 py-0.5 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               {t.clear}
             </button>
           )}
         </div>
-        <div className="pixel-scroll max-h-[300px] overflow-y-auto p-1.5">
+        <div className="ecs-scroll max-h-[300px] overflow-y-auto p-1.5">
           {history.length === 0 ? (
-            <div className="px-4 py-6 text-center font-mono text-[12px] text-[#8C8478]">
+            <div className="px-4 py-6 text-center text-[12.5px] text-[var(--text-muted)]">
               {t.noHistory}
             </div>
           ) : (
@@ -806,7 +792,7 @@ export function ChromePopovers({
                   onNavigateActive(entry.url, entry.title);
                   onClose();
                 }}
-                className={`flex w-full items-center gap-2.5 px-2.5 py-2 text-left font-mono text-[12px] ${MENU_ROW}`}
+                className={`flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-[13px] ${MENU_ROW}`}
               >
                 <FaviconIcon
                   favicon={entry.favicon}
@@ -814,10 +800,10 @@ export function ChromePopovers({
                   className="h-3.5 w-3.5 shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-bold text-[#F4ECDC]">{entry.title}</div>
-                  <div className="truncate text-[10.5px] text-[#8C8478]">{entry.url}</div>
+                  <div className="truncate font-medium text-[var(--text-primary)]">{entry.title}</div>
+                  <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">{entry.url}</div>
                 </div>
-                <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#8C8478]">
+                <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                   {formatRelativeTime(entry.timestamp)}
                 </span>
               </button>
@@ -838,43 +824,43 @@ export function ChromePopovers({
         aria-label={t.downloads}
         className={`${POPOVER_BASE} absolute ${isVertical ? 'right-[230px]' : 'right-[96px]'} ${popoverTop} w-[360px] overflow-hidden`}
       >
-        <div className="flex items-center justify-between border-b border-[rgba(244,236,220,0.1)] px-3.5 py-2.5">
-          <div className={`flex items-center gap-2 ${KICKER}`}>
-            <Download className="h-3.5 w-3.5 text-[#FF3B2F]" />
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+          <div className={`flex items-center gap-2 ${SECTION_LABEL}`}>
+            <Download className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
             <span>{t.downloads}</span>
           </div>
           {hasCompleted && (
             <button
               type="button"
               onClick={onClearCompletedDownloads}
-              className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#CFC6B4] underline decoration-[#B00203] underline-offset-4 hover:text-[#F4ECDC] hover:decoration-[#F2C811]"
+              className="ecs-btn-anim rounded-[6px] px-2 py-0.5 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               {t.clearDone}
             </button>
           )}
         </div>
-        <div className="pixel-scroll max-h-[300px] overflow-y-auto p-1.5">
+        <div className="ecs-scroll max-h-[300px] overflow-y-auto p-1.5">
           {downloads.length === 0 ? (
-            <div className="px-4 py-6 text-center font-mono text-[12px] text-[#8C8478]">
+            <div className="px-4 py-6 text-center text-[12.5px] text-[var(--text-muted)]">
               {t.noDownloads}
             </div>
           ) : (
             downloads.map((dl) => (
               <div key={dl.id} className={`flex flex-col gap-1.5 px-2.5 py-2.5 ${MENU_ROW}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-mono text-[12px] font-bold text-[#F4ECDC]">
+                  <span className="truncate text-[13px] font-medium text-[var(--text-primary)]">
                     {dl.filename}
                   </span>
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-0.5">
                     {dl.status === 'downloading' && (
                       <button
                         type="button"
                         onClick={() => onPauseDownload(dl.id)}
                         aria-label={`${t.dlPause}: ${dl.filename}`}
                         title={t.dlPause}
-                        className="flex h-6 w-6 items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                        className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                       >
-                        <Pause className="h-3 w-3" />
+                        <Pause className="h-3 w-3" strokeWidth={1.6} />
                       </button>
                     )}
                     {dl.status === 'paused' && dl.canResume && (
@@ -883,9 +869,9 @@ export function ChromePopovers({
                         onClick={() => onResumeDownload(dl.id)}
                         aria-label={`${t.dlResume}: ${dl.filename}`}
                         title={t.dlResume}
-                        className="flex h-6 w-6 items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                        className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                       >
-                        <Play className="h-3 w-3" />
+                        <Play className="h-3 w-3" strokeWidth={1.6} />
                       </button>
                     )}
                     {(dl.status === 'downloading' || dl.status === 'paused') && (
@@ -894,9 +880,9 @@ export function ChromePopovers({
                         onClick={() => onCancelDownload(dl.id)}
                         aria-label={`${t.dlCancel}: ${dl.filename}`}
                         title={t.dlCancel}
-                        className="ecs-btn-anim ecs-x-spin flex h-6 w-6 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                        className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3 w-3" strokeWidth={1.6} />
                       </button>
                     )}
                     {dl.status === 'completed' && (
@@ -906,18 +892,18 @@ export function ChromePopovers({
                           onClick={() => onOpenDownload(dl.id)}
                           aria-label={`${t.dlOpenFile}: ${dl.filename}`}
                           title={t.dlOpenFile}
-                          className="ecs-btn-anim ecs-icon-pop flex h-6 w-6 items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                          className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                         >
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
                         </button>
                         <button
                           type="button"
                           onClick={() => onShowDownloadInFolder(dl.id)}
                           aria-label={`${t.dlShowInFolder}: ${dl.filename}`}
                           title={t.dlShowInFolder}
-                          className="ecs-btn-anim ecs-folder-nudge flex h-6 w-6 items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                          className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                         >
-                          <FolderOpen className="h-3 w-3" />
+                          <FolderOpen className="h-3 w-3" strokeWidth={1.5} />
                         </button>
                       </>
                     )}
@@ -927,18 +913,18 @@ export function ChromePopovers({
                         onClick={() => onRemoveDownload(dl.id)}
                         aria-label={`${t.dlRemove}: ${dl.filename}`}
                         title={t.dlRemove}
-                        className="ecs-btn-anim ecs-trash-wiggle flex h-6 w-6 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                        className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3 w-3" strokeWidth={1.5} />
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 font-mono text-[10.5px] text-[#8C8478]">
-                  <span className="tabular-nums text-[#CFC6B4]">{dl.sizeLabel}</span>
-                  <span aria-hidden="true">/</span>
+                <div className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  <span className="tabular-nums text-[var(--text-secondary)]">{dl.sizeLabel}</span>
+                  <span aria-hidden="true">·</span>
                   <span className="truncate">{dl.origin}</span>
-                  <span aria-hidden="true">/</span>
+                  <span aria-hidden="true">·</span>
                   <span>
                     {dl.status === 'paused'
                       ? t.dlPaused
@@ -950,10 +936,10 @@ export function ChromePopovers({
                   </span>
                 </div>
                 {(dl.status === 'downloading' || dl.status === 'paused') && (
-                  <div className="h-[4px] w-full overflow-hidden bg-[#1A1715]">
+                  <div className="h-[4px] w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
                     <div
-                      className={`h-full origin-left transition-all duration-150 ${
-                        dl.status === 'paused' ? 'bg-[#8C8478]' : 'bg-[#D10F0C]'
+                      className={`h-full rounded-full transition-all duration-150 ${
+                        dl.status === 'paused' ? 'bg-[var(--text-muted)]' : 'bg-[var(--accent)]'
                       }`}
                       style={{ width: `${Math.max(2, dl.progress)}%` }}
                     />
@@ -983,7 +969,7 @@ export function ChromePopovers({
         role="menu"
         aria-label={t.moreActions}
         data-testid="main-menu-popover"
-        className={`${POPOVER_BASE} absolute ${isVertical ? 'right-[140px]' : 'right-2.5'} ${popoverTop} w-[264px] p-1.5 font-mono text-[12px]`}
+        className={`${POPOVER_BASE} absolute ${isVertical ? 'right-[140px]' : 'right-2.5'} ${popoverTop} w-[264px] p-1.5 text-[13px]`}
       >
         {menuItems.newTab && (
           <button
@@ -993,13 +979,13 @@ export function ChromePopovers({
               onNewTab();
               onClose();
             }}
-            className={`ecs-mi-plus flex w-full items-center justify-between px-2.5 py-2 text-[#F4ECDC] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-primary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Plus className="h-3.5 w-3.5 text-[#FF3B2F]" />
+              <Plus className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.6} />
               {t.newTab}
             </span>
-            <span className="text-[10.5px] text-[#8C8478]">Ctrl+T</span>
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">Ctrl+T</span>
           </button>
         )}
         {menuItems.reload && (
@@ -1010,13 +996,13 @@ export function ChromePopovers({
               onReload();
               onClose();
             }}
-            className={`ecs-mi-reload flex w-full items-center justify-between px-2.5 py-2 text-[#F4ECDC] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-primary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <RotateCw className="h-3.5 w-3.5 text-[#FF3B2F]" />
+              <RotateCw className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               {t.reload}
             </span>
-            <span className="text-[10.5px] text-[#8C8478]">Ctrl+R</span>
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">Ctrl+R</span>
           </button>
         )}
         {menuItems.commandPalette && (
@@ -1027,13 +1013,13 @@ export function ChromePopovers({
               onOpenCommandPalette();
               onClose();
             }}
-            className={`ecs-mi-pop flex w-full items-center justify-between px-2.5 py-2 text-[#F4ECDC] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-primary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Terminal className="h-3.5 w-3.5 text-[#FF3B2F]" />
+              <Terminal className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               {t.commandPalette}
             </span>
-            <span className="text-[10.5px] text-[#8C8478]">Ctrl+K</span>
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">Ctrl+K</span>
           </button>
         )}
         {menuItems.findInPage && (
@@ -1044,13 +1030,13 @@ export function ChromePopovers({
               onOpenFindInPage();
               onClose();
             }}
-            className={`ecs-mi-pop flex w-full items-center justify-between px-2.5 py-2 text-[#F4ECDC] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-primary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Search className="h-3.5 w-3.5 text-[#FF3B2F]" />
+              <Search className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               {t.findInPage}
             </span>
-            <span className="text-[10.5px] text-[#8C8478]">Ctrl+F</span>
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">Ctrl+F</span>
           </button>
         )}
         {menuItems.splitView && (
@@ -1061,10 +1047,10 @@ export function ChromePopovers({
               onToggleSplitView();
               onClose();
             }}
-            className={`ecs-mi-slide flex w-full items-center justify-between px-2.5 py-2 text-[#F4ECDC] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-primary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Columns2 className="h-3.5 w-3.5 text-[#FF3B2F]" />
+              <Columns2 className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               {splitViewEnabled ? t.exitSplitView : t.splitView}
             </span>
           </button>
@@ -1077,10 +1063,10 @@ export function ChromePopovers({
               onSleepInactiveTabs();
               onClose();
             }}
-            className={`ecs-mi-pop flex w-full items-center justify-between px-2.5 py-2 text-[#CFC6B4] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-secondary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Moon className="h-3.5 w-3.5 text-[#8C8478]" />
+              <Moon className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               {t.sleepInactiveTabs}
             </span>
           </button>
@@ -1093,13 +1079,13 @@ export function ChromePopovers({
               onToggleTabLayout();
               onClose();
             }}
-            className={`ecs-mi-slide flex w-full items-center justify-between px-2.5 py-2 text-[#F4ECDC] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-primary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
               {tabLayout === 'vertical' ? (
-                <PanelTop className="h-3.5 w-3.5 text-[#FF3B2F]" />
+                <PanelTop className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               ) : (
-                <PanelLeft className="h-3.5 w-3.5 text-[#FF3B2F]" />
+                <PanelLeft className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               )}
               {tabLayout === 'vertical' ? t.horizontalTabs : t.verticalTabs}
             </span>
@@ -1107,25 +1093,27 @@ export function ChromePopovers({
         )}
 
         {hasTopItems && menuItems.zoom && (
-          <div className="my-1.5 h-px bg-[rgba(244,236,220,0.08)]" />
+          <div className="my-1.5 h-px bg-[var(--border-subtle)]" />
         )}
 
         {menuItems.zoom && (
           <div className="flex items-center justify-between px-2.5 py-1.5">
-            <span className={KICKER}>{t.zoom}</span>
-            <div className="flex items-center gap-1">
+            <span className={SECTION_LABEL}>
+              {t.zoom.charAt(0).toUpperCase() + t.zoom.slice(1).toLowerCase()}
+            </span>
+            <div className="flex items-center gap-0.5">
               <button
                 type="button"
                 onClick={() => onZoomStep('out')}
                 aria-label={t.zoomOut}
-                className="ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-6 w-6 items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:bg-[#B00203]"
+                className="ecs-btn-anim flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
-                <Minus className="h-3 w-3" />
+                <Minus className="h-3 w-3" strokeWidth={1.6} />
               </button>
               <button
                 type="button"
                 onClick={() => onZoomStep('reset')}
-                className="ecs-btn-anim min-w-[44px] px-1 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#F4ECDC] hover:bg-[rgb(79,18,32)]"
+                className="ecs-btn-anim min-w-[44px] rounded-[6px] px-1 py-0.5 font-mono text-[11.5px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
               >
                 {activeTab.zoom}%
               </button>
@@ -1133,16 +1121,16 @@ export function ChromePopovers({
                 type="button"
                 onClick={() => onZoomStep('in')}
                 aria-label={t.zoomIn}
-                className="ecs-btn-anim ecs-plus-spin pixel-btn-sm flex h-6 w-6 items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:bg-[#B00203]"
+                className="ecs-btn-anim flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
-                <Plus className="h-3 w-3" />
+                <Plus className="h-3 w-3" strokeWidth={1.6} />
               </button>
             </div>
           </div>
         )}
 
         {(hasTopItems || menuItems.zoom) && hasLibraryItems && (
-          <div className="my-1.5 h-px bg-[rgba(244,236,220,0.08)]" />
+          <div className="my-1.5 h-px bg-[var(--border-subtle)]" />
         )}
 
         {menuItems.bookmarks && (
@@ -1150,10 +1138,10 @@ export function ChromePopovers({
             type="button"
             role="menuitem"
             onClick={() => onOpenPopover('bookmark')}
-            className={`ecs-mi-pop flex w-full items-center justify-between px-2.5 py-2 text-[#CFC6B4] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-secondary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Bookmark className="h-3.5 w-3.5 text-[#8C8478]" />
+              <Bookmark className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               {t.bookmarks}
             </span>
           </button>
@@ -1163,10 +1151,10 @@ export function ChromePopovers({
             type="button"
             role="menuitem"
             onClick={() => onOpenPopover('history')}
-            className={`ecs-mi-pop flex w-full items-center justify-between px-2.5 py-2 text-[#CFC6B4] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-secondary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Clock className="h-3.5 w-3.5 text-[#8C8478]" />
+              <Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               {t.history}
             </span>
           </button>
@@ -1176,16 +1164,16 @@ export function ChromePopovers({
             type="button"
             role="menuitem"
             onClick={() => onOpenPopover('downloads')}
-            className={`ecs-mi-down flex w-full items-center justify-between px-2.5 py-2 text-[#CFC6B4] ${MENU_ROW}`}
+            className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-secondary)] ${MENU_ROW}`}
           >
             <span className="flex items-center gap-2.5">
-              <Download className="h-3.5 w-3.5 text-[#8C8478]" />
+              <Download className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
               {t.downloads}
             </span>
           </button>
         )}
 
-        <div className="my-1.5 h-px bg-[rgba(244,236,220,0.08)]" />
+        <div className="my-1.5 h-px bg-[var(--border-subtle)]" />
 
         <button
           type="button"
@@ -1195,28 +1183,26 @@ export function ChromePopovers({
             onOpenSettings();
             onClose();
           }}
-          className={`ecs-mi-pop mb-1.5 flex w-full items-center justify-between px-2.5 py-2 text-[#F4ECDC] ${MENU_ROW}`}
+          className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-primary)] ${MENU_ROW}`}
         >
           <span className="flex items-center gap-2.5">
-            <Settings className="h-3.5 w-3.5 text-[#FF3B2F]" />
+            <Settings className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
             {t.settings}
           </span>
-          <span className="text-[10.5px] text-[#8C8478]">Ctrl+,</span>
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">Ctrl+,</span>
         </button>
 
         <button
           type="button"
           role="menuitem"
           onClick={() => onOpenPopover('about')}
-          className="ecs-btn-anim group pixel-btn flex w-full items-center justify-between bg-[#F4ECDC] px-2.5 py-1.5 font-mono text-[11.5px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+          className={`flex w-full items-center justify-between px-2.5 py-2 text-[var(--text-secondary)] ${MENU_ROW}`}
         >
-          <span className="flex items-center gap-2">
-            <ExternalLink className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
+          <span className="flex items-center gap-2.5">
+            <ExternalLink className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
             {t.aboutEcsShell}
           </span>
-          <span className="flex h-[18px] w-[18px] items-center justify-center bg-[#B8D8F0] text-[#070606] transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]">
-            <ArrowUpRight className="h-3 w-3" strokeWidth={2.5} />
-          </span>
+          <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
         </button>
       </div>
     );
@@ -1272,7 +1258,7 @@ export function TabContextMenu({
       aria-label={tab.title}
       style={{ left: `${Math.max(8, safeLeft)}px`, top: `${Math.max(38, safeTop)}px` }}
       onMouseDown={(e) => e.stopPropagation()}
-      className={`${POPOVER_BASE} fixed w-[228px] p-1.5 font-mono text-[12px]`}
+      className={`${POPOVER_BASE} fixed w-[228px] p-1.5 text-[13px]`}
     >
       <button
         type="button"
@@ -1281,9 +1267,9 @@ export function TabContextMenu({
           onReload(tab.id);
           onClose();
         }}
-        className={`ecs-mi-reload flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#F4ECDC] ${MENU_ROW}`}
+        className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-primary)] ${MENU_ROW}`}
       >
-        <RotateCw className="h-3.5 w-3.5 text-[#FF3B2F]" />
+        <RotateCw className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
         {t.reload}
       </button>
       <button
@@ -1293,9 +1279,9 @@ export function TabContextMenu({
           onDuplicate(tab.id);
           onClose();
         }}
-        className={`ecs-mi-copy flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#CFC6B4] ${MENU_ROW}`}
+        className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-secondary)] ${MENU_ROW}`}
       >
-        <Copy className="h-3.5 w-3.5 text-[#8C8478]" />
+        <Copy className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
         {t.duplicateTab}
       </button>
       <button
@@ -1305,12 +1291,12 @@ export function TabContextMenu({
           onTogglePin(tab.id);
           onClose();
         }}
-        className={`ecs-mi-pin flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#CFC6B4] ${MENU_ROW}`}
+        className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-secondary)] ${MENU_ROW}`}
       >
         {tab.pinned ? (
-          <PinOff className="h-3.5 w-3.5 text-[#8C8478]" />
+          <PinOff className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
         ) : (
-          <Pin className="h-3.5 w-3.5 text-[#8C8478]" />
+          <Pin className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
         )}
         {tab.pinned ? t.unpinTab : t.pinTab}
       </button>
@@ -1321,12 +1307,12 @@ export function TabContextMenu({
           onToggleMute(tab.id);
           onClose();
         }}
-        className={`ecs-mi-pop flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#CFC6B4] ${MENU_ROW}`}
+        className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-secondary)] ${MENU_ROW}`}
       >
         {tab.muted ? (
-          <Volume2 className="h-3.5 w-3.5 text-[#8C8478]" />
+          <Volume2 className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
         ) : (
-          <VolumeX className="h-3.5 w-3.5 text-[#8C8478]" />
+          <VolumeX className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
         )}
         {tab.muted ? t.unmuteTab : t.muteTab}
       </button>
@@ -1337,12 +1323,12 @@ export function TabContextMenu({
           onToggleSleep(tab.id);
           onClose();
         }}
-        className={`ecs-mi-pop flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#CFC6B4] ${MENU_ROW}`}
+        className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-secondary)] ${MENU_ROW}`}
       >
         {tab.sleeping ? (
-          <Sun className="h-3.5 w-3.5 text-[#FF3B2F]" />
+          <Sun className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
         ) : (
-          <Moon className="h-3.5 w-3.5 text-[#8C8478]" />
+          <Moon className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
         )}
         {tab.sleeping ? t.wakeTab : t.sleepTab}
       </button>
@@ -1354,13 +1340,13 @@ export function TabContextMenu({
             onOpenInSplit(tab.id);
             onClose();
           }}
-          className={`ecs-mi-slide flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#CFC6B4] ${MENU_ROW}`}
+          className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-secondary)] ${MENU_ROW}`}
         >
-          <Columns2 className="h-3.5 w-3.5 text-[#8C8478]" />
+          <Columns2 className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
           {t.openInSplitView}
         </button>
       )}
-      <div className="my-1 h-px bg-[rgba(244,236,220,0.08)]" />
+      <div className="my-1 h-px bg-[var(--border-subtle)]" />
       <button
         type="button"
         role="menuitem"
@@ -1368,16 +1354,16 @@ export function TabContextMenu({
           onToggleTabLayout();
           onClose();
         }}
-        className={`ecs-mi-slide flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#F4ECDC] ${MENU_ROW}`}
+        className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-primary)] ${MENU_ROW}`}
       >
         {tabLayout === 'vertical' ? (
-          <PanelTop className="h-3.5 w-3.5 text-[#FF3B2F]" />
+          <PanelTop className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
         ) : (
-          <PanelLeft className="h-3.5 w-3.5 text-[#FF3B2F]" />
+          <PanelLeft className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
         )}
         {tabLayout === 'vertical' ? t.horizontalTabs : t.verticalTabs}
       </button>
-      <div className="my-1 h-px bg-[rgba(244,236,220,0.08)]" />
+      <div className="my-1 h-px bg-[var(--border-subtle)]" />
       {!tab.pinned && (
         <button
           type="button"
@@ -1386,13 +1372,13 @@ export function TabContextMenu({
             onCloseTab(tab.id);
             onClose();
           }}
-          className={`ecs-mi-x flex w-full items-center justify-between px-2.5 py-1.5 text-[#F4ECDC] ${MENU_ROW}`}
+          className={`flex w-full items-center justify-between px-2.5 py-1.5 text-[var(--text-primary)] hover:text-[var(--accent)] ${MENU_ROW}`}
         >
           <span className="flex items-center gap-2.5">
-            <X className="h-3.5 w-3.5 text-[#FF3B2F]" />
+            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
             {t.closeTab}
           </span>
-          <span className="text-[10.5px] text-[#8C8478]">Ctrl+W</span>
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">Ctrl+W</span>
         </button>
       )}
       {totalTabs > 1 && (
@@ -1403,9 +1389,9 @@ export function TabContextMenu({
             onCloseOthers(tab.id);
             onClose();
           }}
-          className={`ecs-mi-upright flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[#CFC6B4] ${MENU_ROW}`}
+          className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-[var(--text-secondary)] ${MENU_ROW}`}
         >
-          <ArrowUpRight className="h-3.5 w-3.5 text-[#8C8478]" />
+          <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
           {t.closeOtherTabs}
         </button>
       )}

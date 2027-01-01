@@ -124,15 +124,15 @@ function ToggleSwitch({
       aria-label={label}
       data-testid={testId}
       onClick={() => onChange(!checked)}
-      className={`ecs-btn-anim relative flex h-[24px] w-[44px] shrink-0 items-center border p-[2px] ${
+      className={`relative flex h-[22px] w-[38px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-150 ${
         checked
-          ? 'justify-end border-[#B00203] bg-[#B00203]'
-          : 'justify-start border-[#2A2522] bg-[#070606]'
+          ? 'bg-[var(--accent)]'
+          : 'bg-[var(--bg-hover)] ring-1 ring-inset ring-[var(--border-subtle)]'
       }`}
     >
       <span
-        className={`h-[18px] w-[18px] transition-transform ${
-          checked ? 'bg-[#F4ECDC]' : 'bg-[#8C8478]'
+        className={`h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform duration-150 ${
+          checked ? 'translate-x-[16px]' : 'translate-x-0 bg-[var(--text-secondary)]'
         }`}
       />
     </button>
@@ -149,11 +149,11 @@ function SettingRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(244,236,220,0.08)] py-3 last:border-b-0">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] py-3.5 last:border-b-0">
       <div className="min-w-[200px] flex-1">
-        <div className="font-mono text-[12.5px] font-bold text-[#F4ECDC]">{title}</div>
+        <div className="text-[13px] font-medium text-[var(--text-primary)]">{title}</div>
         {description && (
-          <div className="mt-0.5 font-mono text-[11px] leading-snug text-[#8C8478]">
+          <div className="mt-0.5 text-[12px] leading-snug text-[var(--text-muted)]">
             {description}
           </div>
         )}
@@ -180,10 +180,10 @@ function SegmentButton({
       onClick={onClick}
       aria-pressed={active}
       data-testid={testId}
-      className={`ecs-btn-anim pixel-btn-sm border px-2.5 py-1 font-mono text-[11px] font-bold ${
+      className={`ecs-btn-anim rounded-[7px] px-3 py-1.5 text-[12px] font-medium ${
         active
-          ? 'border-[#B00203] bg-[#B00203] text-[#F4ECDC]'
-          : 'border-[#2A2522] bg-[#070606] text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC]'
+          ? 'bg-[var(--bg-hover)] text-[var(--text-primary)] ring-1 ring-inset ring-[var(--border-strong)]'
+          : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
       }`}
     >
       {children}
@@ -338,21 +338,21 @@ export function SettingsPage({
     icon: React.ReactNode;
     badge?: boolean;
   }[] = [
-    { id: 'performance', label: t.sectionPerformance, icon: <Zap className="h-3.5 w-3.5 shrink-0" /> },
-    { id: 'appearance', label: t.sectionAppearance, icon: <Palette className="h-3.5 w-3.5 shrink-0" /> },
-    { id: 'locale', label: t.sectionLocale, icon: <Globe className="h-3.5 w-3.5 shrink-0" /> },
-    { id: 'newtab', label: t.sectionNewTab, icon: <LayoutGrid className="h-3.5 w-3.5 shrink-0" /> },
-    { id: 'chrome', label: t.sectionChrome, icon: <Sliders className="h-3.5 w-3.5 shrink-0" /> },
-    { id: 'privacy', label: t.sectionSearchPrivacy, icon: <Shield className="h-3.5 w-3.5 shrink-0" /> },
+    { id: 'performance', label: t.sectionPerformance, icon: <Zap className="h-4 w-4 shrink-0" strokeWidth={1.5} /> },
+    { id: 'appearance', label: t.sectionAppearance, icon: <Palette className="h-4 w-4 shrink-0" strokeWidth={1.5} /> },
+    { id: 'locale', label: t.sectionLocale, icon: <Globe className="h-4 w-4 shrink-0" strokeWidth={1.5} /> },
+    { id: 'newtab', label: t.sectionNewTab, icon: <LayoutGrid className="h-4 w-4 shrink-0" strokeWidth={1.5} /> },
+    { id: 'chrome', label: t.sectionChrome, icon: <Sliders className="h-4 w-4 shrink-0" strokeWidth={1.5} /> },
+    { id: 'privacy', label: t.sectionSearchPrivacy, icon: <Shield className="h-4 w-4 shrink-0" strokeWidth={1.5} /> },
     {
       id: 'keybindings',
       label: t.sectionKeybindings,
-      icon: <Keyboard className="h-3.5 w-3.5 shrink-0" />,
+      icon: <Keyboard className="h-4 w-4 shrink-0" strokeWidth={1.5} />,
     },
     {
       id: 'updates',
       label: t.sectionUpdates,
-      icon: <RefreshCw className="h-3.5 w-3.5 shrink-0" />,
+      icon: <RefreshCw className="h-4 w-4 shrink-0" strokeWidth={1.5} />,
       badge: shouldShowUpdateCta(updateState),
     },
   ];
@@ -455,9 +455,9 @@ export function SettingsPage({
   ];
 
   const permissionRows: { key: PermissionKey; label: string; icon: React.ReactNode }[] = [
-    { key: 'camera', label: t.permCamera, icon: <Camera className="h-3.5 w-3.5 text-[#8C8478]" /> },
-    { key: 'microphone', label: t.permMicrophone, icon: <Mic className="h-3.5 w-3.5 text-[#8C8478]" /> },
-    { key: 'notifications', label: t.permNotifications, icon: <Bell className="h-3.5 w-3.5 text-[#8C8478]" /> },
+    { key: 'camera', label: t.permCamera, icon: <Camera className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} /> },
+    { key: 'microphone', label: t.permMicrophone, icon: <Mic className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} /> },
+    { key: 'notifications', label: t.permNotifications, icon: <Bell className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} /> },
   ];
 
   return (
@@ -467,51 +467,30 @@ export function SettingsPage({
       aria-label={t.settingsTitle}
       style={style}
       onMouseDown={() => onFocusPane?.()}
-      className="crt-scanlines pixel-scroll absolute z-[15] flex flex-col overflow-y-auto bg-[#070606] text-[#F4ECDC]"
+      className="ecs-scroll absolute z-[15] flex flex-col overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
-      <div
-        aria-hidden="true"
-        data-testid="ecs-ambient-backdrop"
-        className="pointer-events-none fixed inset-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 64% 48% at 50% 10%, color-mix(in srgb, var(--blood) 16%, transparent) 0%, transparent 72%)',
-        }}
-      />
-
       <div
         style={zoom !== 100 ? { zoom: zoom / 100 } : undefined}
         className={`relative z-10 mx-auto flex w-full flex-1 flex-col ${
-          compact ? 'max-w-[600px] px-4 py-5' : 'max-w-[1040px] px-6 py-7'
+          compact ? 'max-w-[600px] px-4 py-6' : 'max-w-[980px] px-6 py-8'
         }`}
       >
-        {/* Header */}
-        <header className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[rgba(244,236,220,0.12)] pb-4">
+        {/* Clean minimalist header */}
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span
-                className="font-pixel text-[14px] uppercase text-[#F4ECDC]"
-                style={{ textShadow: '2px 2px 0 var(--blood)' }}
-              >
-                ECS
-              </span>
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#8C8478]">
-                ecs://settings
-              </span>
-            </div>
-            <h1 className="mt-2 font-mono text-[20px] font-bold text-[#F4ECDC]">
+            <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
               {t.settingsTitle}
             </h1>
-            <p className="mt-0.5 font-mono text-[11.5px] text-[#8C8478]">{t.settingsSubtitle}</p>
+            <p className="mt-1 text-[13px] text-[var(--text-muted)]">{t.settingsSubtitle}</p>
           </div>
           {statusMsg && (
             <div
               role="status"
               data-testid="settings-status"
-              className={`border px-3 py-1.5 font-mono text-[11px] font-bold ${
+              className={`rounded-[7px] border px-3 py-1.5 text-[12px] font-medium ${
                 statusMsg.kind === 'ok'
-                  ? 'border-[#B00203] bg-[#0D0708] text-[#F4ECDC]'
-                  : 'border-[#B00203] bg-[#B00203] text-[#F4ECDC]'
+                  ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                  : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
               }`}
             >
               {statusMsg.text}
@@ -520,14 +499,14 @@ export function SettingsPage({
         </header>
 
         {/* Layout */}
-        <div className={`flex flex-1 items-start gap-5 ${compact ? 'flex-col' : 'flex-col md:flex-row'}`}>
+        <div className={`flex flex-1 items-start gap-6 ${compact ? 'flex-col' : 'flex-col md:flex-row'}`}>
           {/* Category sidebar */}
           <nav
             aria-label={t.settingsTitle}
-            className={`flex shrink-0 gap-1 ${
+            className={`flex shrink-0 gap-0.5 ${
               compact
                 ? 'flex-wrap'
-                : 'flex-wrap md:w-[228px] md:flex-col'
+                : 'flex-wrap md:w-[216px] md:flex-col'
             }`}
           >
             {navItems.map((item) => {
@@ -538,18 +517,20 @@ export function SettingsPage({
                   type="button"
                   data-testid={`settings-nav-${item.id}`}
                   onClick={() => setSection(item.id)}
-                  className={`ecs-btn-anim flex items-center gap-2.5 border px-3 py-2 text-left font-mono text-[11.5px] ${
+                  className={`ecs-btn-anim flex items-center gap-2.5 rounded-[7px] px-3 py-2 text-left text-[13px] ${
                     active
-                      ? 'border-[#B00203] bg-[#B00203] font-bold text-[#F4ECDC]'
-                      : 'border-[#2A2522] bg-[#0D0708] text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC]'
+                      ? 'bg-[var(--bg-surface)] font-medium text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {item.icon}
+                  <span className={active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}>
+                    {item.icon}
+                  </span>
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {item.badge && (
                     <span
                       aria-hidden="true"
-                      className={`h-2 w-2 shrink-0 ${active ? 'bg-[#F4ECDC]' : 'bg-[#FF3B2F]'}`}
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
                     />
                   )}
                 </button>
@@ -558,10 +539,10 @@ export function SettingsPage({
           </nav>
 
           {/* Main section card */}
-          <div className="ecs-settings-card min-w-0 flex-1 border border-[#2A2522] bg-[#0D0708] p-5 shadow-[6px_6px_0_0_#6E0102]">
+          <div className="min-w-0 flex-1 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
             {section === 'performance' && (
               <div>
-                <h2 className="mb-2 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                <h2 className="mb-2 text-[14px] font-semibold text-[var(--text-primary)]">
                   {t.sectionPerformance}
                 </h2>
                 <SettingRow title={t.reduceMotionTitle} description={t.reduceMotionDesc}>
@@ -596,13 +577,13 @@ export function SettingsPage({
 
             {section === 'appearance' && (
               <div>
-                <h2 className="mb-3 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                <h2 className="mb-3 text-[14px] font-semibold text-[var(--text-primary)]">
                   {t.sectionAppearance}
                 </h2>
 
-                <div className="mb-4">
-                  <div className="font-mono text-[12.5px] font-bold text-[#F4ECDC]">{t.themeTitle}</div>
-                  <div className="mt-0.5 font-mono text-[11px] text-[#8C8478]">{t.themeDesc}</div>
+                <div className="mb-4 border-b border-[var(--border-subtle)] pb-4">
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">{t.themeTitle}</div>
+                  <div className="mt-0.5 text-[12px] text-[var(--text-muted)]">{t.themeDesc}</div>
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {THEME_PRESETS.map((preset) => {
                       const active = settings.theme === preset.id;
@@ -614,20 +595,20 @@ export function SettingsPage({
                           onClick={() =>
                             onUpdateSettings({ theme: preset.id, customAccent: null })
                           }
-                          className={`ecs-btn-anim flex items-center justify-between gap-2 border p-2.5 text-left font-mono text-[11.5px] ${
+                          className={`ecs-btn-anim flex items-center justify-between gap-2 rounded-[8px] border p-2.5 text-left text-[13px] ${
                             active
-                              ? 'border-[#B00203] bg-[#1A1715] font-bold text-[#F4ECDC]'
-                              : 'border-[#2A2522] bg-[#070606] text-[#CFC6B4] hover:border-[#B00203]'
+                              ? 'border-[var(--border-strong)] bg-[var(--bg-hover)] font-medium text-[var(--text-primary)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
                             <span
                               aria-hidden="true"
-                              className="flex h-6 w-6 shrink-0 items-center justify-center border border-[rgba(244,236,220,0.2)]"
+                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-subtle)]"
                               style={{ backgroundColor: preset.bgHex }}
                             >
                               <span
-                                className="h-3 w-3"
+                                className="h-2.5 w-2.5 rounded-full"
                                 style={{ backgroundColor: preset.accentHex }}
                               />
                             </span>
@@ -635,7 +616,7 @@ export function SettingsPage({
                               {settings.locale === 'en' ? preset.nameEn : preset.nameRu}
                             </span>
                           </div>
-                          {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#FF3B2F]" />}
+                          {active && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.8} />}
                         </button>
                       );
                     })}
@@ -649,16 +630,16 @@ export function SettingsPage({
                     value={
                       settings.customAccent ??
                       THEME_PRESETS.find((p) => p.id === settings.theme)?.accentHex ??
-                      '#B00203'
+                      '#D64545'
                     }
                     onChange={(e) => onUpdateSettings({ customAccent: e.target.value.toUpperCase() })}
-                    className="h-[28px] w-[42px] cursor-pointer border border-[#2A2522] bg-[#070606] p-0.5"
+                    className="h-[28px] w-[42px] cursor-pointer rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5"
                   />
                   {settings.customAccent && (
                     <button
                       type="button"
                       onClick={() => onUpdateSettings({ customAccent: null })}
-                      className="ecs-btn-anim border border-[#2A2522] bg-[#070606] px-2.5 py-1 font-mono text-[11px] text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC]"
+                      className="ecs-btn-anim rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                     >
                       {t.resetAccent}
                     </button>
@@ -708,7 +689,7 @@ export function SettingsPage({
                   <button
                     type="button"
                     onClick={() => onApplyZoomAllTabs(settings.defaultZoom)}
-                    className="ecs-btn-anim pixel-btn-sm bg-[#F4ECDC] px-2.5 py-1 font-mono text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim rounded-[7px] bg-[var(--bg-hover)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
                   >
                     {t.applyZoomAllTabs}
                   </button>
@@ -718,7 +699,7 @@ export function SettingsPage({
 
             {section === 'locale' && (
               <div>
-                <h2 className="mb-2 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                <h2 className="mb-2 text-[14px] font-semibold text-[var(--text-primary)]">
                   {t.sectionLocale}
                 </h2>
                 <SettingRow title={t.localeTitle} description={t.localeDesc}>
@@ -756,7 +737,7 @@ export function SettingsPage({
 
             {section === 'newtab' && (
               <div>
-                <h2 className="mb-2 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                <h2 className="mb-2 text-[14px] font-semibold text-[var(--text-primary)]">
                   {t.sectionNewTab}
                 </h2>
                 <SettingRow title={t.newTabTargetTitle} description={t.newTabTargetDesc}>
@@ -781,14 +762,14 @@ export function SettingsPage({
                 </SettingRow>
 
                 {settings.newTabTarget === 'custom' && (
-                  <div className="mb-3 flex gap-2 border-b border-[rgba(244,236,220,0.08)] pb-3">
+                  <div className="mb-3 flex gap-2 border-b border-[var(--border-subtle)] pb-3.5">
                     <input
                       type="text"
                       value={customUrlDraft}
                       onChange={(e) => setCustomUrlDraft(e.target.value)}
                       placeholder={t.customUrlPlaceholder}
                       aria-label={t.newTabTargetCustom}
-                      className="ecs-bare-input min-w-0 flex-1 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[12px] text-[#F4ECDC] focus:border-[#B00203]"
+                      className="ecs-bare-input min-w-0 flex-1 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-[12.5px] text-[var(--text-primary)] focus:border-[var(--border-strong)]"
                     />
                     <button
                       type="button"
@@ -800,19 +781,19 @@ export function SettingsPage({
                           showStatus('err', t.engineErrorUrl);
                         }
                       }}
-                      className="ecs-btn-anim pixel-btn-sm bg-[#F4ECDC] px-3 py-1.5 font-mono text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+                      className="ecs-btn-anim rounded-[7px] bg-[var(--bg-hover)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
                     >
                       {t.save}
                     </button>
                   </div>
                 )}
 
-                <div className="border-b border-[rgba(244,236,220,0.08)] py-3">
-                  <div className="mb-2 font-mono text-[12.5px] font-bold text-[#F4ECDC]">
+                <div className="border-b border-[var(--border-subtle)] py-3.5">
+                  <div className="mb-2.5 text-[13px] font-medium text-[var(--text-primary)]">
                     {t.newTabBlocksTitle}
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div className="flex items-center justify-between border border-[#2A2522] bg-[#070606] px-3 py-2 font-mono text-[11.5px]">
+                    <div className="flex items-center justify-between rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px]">
                       <span>{t.showClock}</span>
                       <ToggleSwitch
                         checked={settings.newTabShowClock}
@@ -820,7 +801,7 @@ export function SettingsPage({
                         onChange={(v) => onUpdateSettings({ newTabShowClock: v })}
                       />
                     </div>
-                    <div className="flex items-center justify-between border border-[#2A2522] bg-[#070606] px-3 py-2 font-mono text-[11.5px]">
+                    <div className="flex items-center justify-between rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px]">
                       <span>{t.showLogo}</span>
                       <ToggleSwitch
                         checked={settings.newTabShowLogo}
@@ -828,7 +809,7 @@ export function SettingsPage({
                         onChange={(v) => onUpdateSettings({ newTabShowLogo: v })}
                       />
                     </div>
-                    <div className="flex items-center justify-between border border-[#2A2522] bg-[#070606] px-3 py-2 font-mono text-[11.5px]">
+                    <div className="flex items-center justify-between rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px]">
                       <span>{t.showShortcuts}</span>
                       <ToggleSwitch
                         checked={settings.newTabShowShortcuts}
@@ -836,7 +817,7 @@ export function SettingsPage({
                         onChange={(v) => onUpdateSettings({ newTabShowShortcuts: v })}
                       />
                     </div>
-                    <div className="flex items-center justify-between border border-[#2A2522] bg-[#070606] px-3 py-2 font-mono text-[11.5px]">
+                    <div className="flex items-center justify-between rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px]">
                       <span>{t.showFooter}</span>
                       <ToggleSwitch
                         checked={settings.newTabShowFooter}
@@ -902,14 +883,14 @@ export function SettingsPage({
                 </SettingRow>
 
                 {settings.newTabBackground === 'image' && (
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <input
                       type="text"
                       value={bgImageUrlDraft}
                       onChange={(e) => setBgImageUrlDraft(e.target.value)}
                       placeholder="https://example.com/wallpaper.jpg"
                       aria-label={t.newTabBgTitle}
-                      className="ecs-bare-input min-w-[200px] flex-1 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[11.5px] text-[#F4ECDC] focus:border-[#B00203]"
+                      className="ecs-bare-input min-w-[200px] flex-1 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-[12px] text-[var(--text-primary)] focus:border-[var(--border-strong)]"
                     />
                     <button
                       type="button"
@@ -920,7 +901,7 @@ export function SettingsPage({
                           showStatus('err', t.engineErrorUrl);
                         }
                       }}
-                      className="ecs-btn-anim border border-[#2A2522] bg-[#1A1715] px-2.5 py-1.5 font-mono text-[11px] text-[#F4ECDC] hover:border-[#B00203]"
+                      className="ecs-btn-anim rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12px] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                     >
                       {t.save}
                     </button>
@@ -934,9 +915,9 @@ export function SettingsPage({
                     <button
                       type="button"
                       onClick={() => bgFileInputRef.current?.click()}
-                      className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 bg-[#F4ECDC] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+                      className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] bg-[var(--bg-hover)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
                     >
-                      <Upload className="h-3 w-3" />
+                      <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
                       {t.uploadBgImage}
                     </button>
                     {settings.newTabBackgroundImage && (
@@ -949,7 +930,7 @@ export function SettingsPage({
                             newTabBackgroundImage: '',
                           });
                         }}
-                        className="ecs-btn-anim border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[11px] text-[#CFC6B4] hover:border-[#B00203]"
+                        className="ecs-btn-anim rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                       >
                         {t.clearBgImage}
                       </button>
@@ -960,19 +941,19 @@ export function SettingsPage({
             )}
 
             {section === 'chrome' && (
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <div>
-                  <h2 className="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                  <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
                     {t.toolbarButtonsTitle}
                   </h2>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#8C8478]">
+                  <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
                     {t.toolbarButtonsDesc}
                   </p>
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {toolbarLabels.map((row) => (
                       <div
                         key={row.key}
-                        className="flex items-center justify-between border border-[#2A2522] bg-[#070606] px-3 py-2 font-mono text-[11.5px]"
+                        className="flex items-center justify-between rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px]"
                       >
                         <span>{row.label}</span>
                         <ToggleSwitch
@@ -987,15 +968,15 @@ export function SettingsPage({
                 </div>
 
                 <div>
-                  <h2 className="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                  <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
                     {t.menuItemsTitle}
                   </h2>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#8C8478]">{t.menuItemsDesc}</p>
+                  <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{t.menuItemsDesc}</p>
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {menuLabels.map((row) => (
                       <div
                         key={row.key}
-                        className="flex items-center justify-between border border-[#2A2522] bg-[#070606] px-3 py-2 font-mono text-[11.5px]"
+                        className="flex items-center justify-between rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px]"
                       >
                         <span className="truncate pr-2">{row.label}</span>
                         <ToggleSwitch
@@ -1011,9 +992,9 @@ export function SettingsPage({
             )}
 
             {section === 'privacy' && (
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <div>
-                  <h2 className="mb-2 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                  <h2 className="mb-2 text-[14px] font-semibold text-[var(--text-primary)]">
                     {t.sectionSearchPrivacy}
                   </h2>
 
@@ -1033,24 +1014,24 @@ export function SettingsPage({
                   </SettingRow>
 
                   {/* Custom search engines */}
-                  <div className="border-b border-[rgba(244,236,220,0.08)] py-3">
-                    <div className="font-mono text-[12.5px] font-bold text-[#F4ECDC]">
+                  <div className="border-b border-[var(--border-subtle)] py-3.5">
+                    <div className="text-[13px] font-medium text-[var(--text-primary)]">
                       {t.customEnginesTitle}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-[#8C8478]">
+                    <div className="mt-0.5 text-[12px] text-[var(--text-muted)]">
                       {t.customEnginesDesc}
                     </div>
                     {settings.customSearchEngines.length > 0 && (
-                      <div className="mt-2 space-y-1.5">
+                      <div className="mt-2.5 space-y-1.5">
                         {settings.customSearchEngines.map((eng) => (
                           <div
                             key={eng.id}
-                            className="flex items-center justify-between gap-2 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[11.5px]"
+                            className="flex items-center justify-between gap-2 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[12.5px]"
                           >
                             <div className="flex min-w-0 items-center gap-2">
                               <SearchEngineIcon engineId={eng.id} className="h-3.5 w-3.5 shrink-0" />
-                              <span className="font-bold text-[#F4ECDC]">{eng.name}</span>
-                              <span className="truncate text-[10.5px] text-[#8C8478]">
+                              <span className="font-medium text-[var(--text-primary)]">{eng.name}</span>
+                              <span className="truncate font-mono text-[11.5px] text-[var(--text-muted)]">
                                 {eng.searchUrlTemplate}
                               </span>
                             </div>
@@ -1058,9 +1039,9 @@ export function SettingsPage({
                               type="button"
                               onClick={() => handleRemoveCustomEngine(eng.id)}
                               aria-label={`${t.delete} ${eng.name}`}
-                              className="ecs-btn-anim ecs-trash-wiggle flex h-6 w-6 shrink-0 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                              className="ecs-btn-anim flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                             >
-                              <Trash2 className="h-3 w-3" />
+                              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                             </button>
                           </div>
                         ))}
@@ -1075,7 +1056,7 @@ export function SettingsPage({
                           setEngineError(null);
                         }}
                         placeholder={t.engineNamePlaceholder}
-                        className="ecs-bare-input min-w-[150px] flex-1 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[11.5px] text-[#F4ECDC] focus:border-[#B00203]"
+                        className="ecs-bare-input min-w-[150px] flex-1 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[13px] text-[var(--text-primary)] focus:border-[var(--border-strong)]"
                       />
                       <input
                         type="text"
@@ -1085,18 +1066,18 @@ export function SettingsPage({
                           setEngineError(null);
                         }}
                         placeholder={t.engineTemplatePlaceholder}
-                        className="ecs-bare-input min-w-[210px] flex-[2] border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[11.5px] text-[#F4ECDC] focus:border-[#B00203]"
+                        className="ecs-bare-input min-w-[210px] flex-[2] rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-[12px] text-[var(--text-primary)] focus:border-[var(--border-strong)]"
                       />
                       <button
                         type="submit"
-                        className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 bg-[#F4ECDC] px-3 py-1.5 font-mono text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+                        className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] bg-[var(--bg-hover)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
                       >
-                        <Search className="h-3 w-3" />
+                        <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
                         {t.add}
                       </button>
                     </form>
                     {engineError && (
-                      <div role="alert" className="mt-1.5 font-mono text-[11px] text-[#FF3B2F]">
+                      <div role="alert" className="mt-1.5 text-[12px] text-[var(--accent)]">
                         {engineError}
                       </div>
                     )}
@@ -1127,21 +1108,21 @@ export function SettingsPage({
 
                 {/* Site permissions */}
                 <div>
-                  <h3 className="font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-[#F4ECDC]">
+                  <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
                     {t.permissionsTitle}
                   </h3>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#8C8478]">{t.permissionsDesc}</p>
-                  <div className="mt-2 space-y-1.5">
+                  <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{t.permissionsDesc}</p>
+                  <div className="mt-2.5 space-y-2">
                     {permissionRows.map((row) => (
                       <div
                         key={row.key}
-                        className="flex flex-wrap items-center justify-between gap-2 border border-[#2A2522] bg-[#070606] px-3 py-2 font-mono text-[11.5px]"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px]"
                       >
-                        <span className="flex items-center gap-2 text-[#F4ECDC]">
+                        <span className="flex items-center gap-2 text-[var(--text-primary)]">
                           {row.icon}
                           {row.label}
                         </span>
-                        <div className="flex gap-1">
+                        <div className="flex gap-1.5">
                           {(['allow', 'ask', 'block'] as PermissionValue[]).map((val) => (
                             <SegmentButton
                               key={val}
@@ -1162,11 +1143,11 @@ export function SettingsPage({
                 </div>
 
                 {/* Data, backup & reset */}
-                <div className="border-t border-[rgba(244,236,220,0.08)] pt-4">
-                  <h3 className="font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-[#F4ECDC]">
+                <div className="border-t border-[var(--border-subtle)] pt-4">
+                  <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
                     {t.dataTitle}
                   </h3>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#8C8478]">
+                  <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
                     {t.dataDesc} ({bookmarksCount} / {foldersCount} / {historyCount})
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -1176,9 +1157,9 @@ export function SettingsPage({
                         onExportBundle();
                         showStatus('ok', t.exportDone);
                       }}
-                      className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 bg-[#F4ECDC] px-3 py-1.5 font-mono text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+                      className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] bg-[var(--bg-hover)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
                       {t.exportJson}
                     </button>
                     <input
@@ -1191,27 +1172,27 @@ export function SettingsPage({
                     <button
                       type="button"
                       onClick={() => importInputRef.current?.click()}
-                      className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 border border-[#2A2522] bg-[#1A1715] px-3 py-1.5 font-mono text-[11px] font-bold text-[#F4ECDC] hover:border-[#B00203]"
+                      className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12.5px] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                     >
-                      <Upload className="h-3.5 w-3.5" />
+                      <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
                       {t.importJson}
                     </button>
                     <button
                       type="button"
                       disabled={historyCount === 0}
                       onClick={onClearHistory}
-                      className="ecs-btn-anim flex items-center gap-1.5 border border-[#2A2522] bg-[#070606] px-3 py-1.5 font-mono text-[11px] text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC] disabled:opacity-40"
+                      className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                       {t.clearHistory} ({historyCount})
                     </button>
                     <button
                       type="button"
                       disabled={downloadsCount === 0}
                       onClick={onClearDownloads}
-                      className="ecs-btn-anim flex items-center gap-1.5 border border-[#2A2522] bg-[#070606] px-3 py-1.5 font-mono text-[11px] text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC] disabled:opacity-40"
+                      className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                       {t.clearDownloads} ({downloadsCount})
                     </button>
                     <button
@@ -1220,9 +1201,9 @@ export function SettingsPage({
                         onResetSettings();
                         showStatus('ok', t.reset);
                       }}
-                      className="ecs-btn-anim flex items-center gap-1.5 border border-[#B00203] bg-[#070606] px-3 py-1.5 font-mono text-[11px] font-bold text-[#FF3B2F] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                      className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
                     >
-                      <RotateCcw className="h-3 w-3" />
+                      <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                       {t.resetAllSettings}
                     </button>
                   </div>
@@ -1311,12 +1292,12 @@ export function SettingsPage({
 
               return (
                 <div data-testid="settings-keybindings-section">
-                  <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+                  <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-[200px] flex-1">
-                      <h2 className="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                      <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
                         {t.sectionKeybindings}
                       </h2>
-                      <p className="mt-0.5 font-mono text-[11px] leading-snug text-[#8C8478]">
+                      <p className="mt-0.5 text-[12px] leading-snug text-[var(--text-muted)]">
                         {t.keybindingsDesc}
                       </p>
                     </div>
@@ -1325,17 +1306,17 @@ export function SettingsPage({
                       data-testid="keybindings-reset-all"
                       disabled={!hasAnyChange}
                       onClick={handleResetAllKeybindings}
-                      className="ecs-btn-anim flex shrink-0 items-center gap-1.5 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="ecs-btn-anim flex shrink-0 items-center gap-1.5 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <RotateCcw className="h-3 w-3" />
+                      <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                       {t.keybindingsResetAll}
                     </button>
                   </div>
 
                   {/* Search & category filters */}
-                  <div className="mb-3 flex flex-col gap-2.5 border-b border-[rgba(244,236,220,0.08)] pb-3">
-                    <div className="flex items-center gap-2 border border-[#2A2522] bg-[#070606] px-2.5 py-1.5 focus-within:border-[#B00203]">
-                      <Search className="h-3.5 w-3.5 shrink-0 text-[#8C8478]" />
+                  <div className="mb-4 flex flex-col gap-2.5 border-b border-[var(--border-subtle)] pb-3.5">
+                    <div className="flex items-center gap-2 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 focus-within:border-[var(--border-strong)]">
+                      <Search className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
                       <input
                         type="text"
                         value={kbQuery}
@@ -1343,16 +1324,16 @@ export function SettingsPage({
                         placeholder={t.keybindingsSearchPlaceholder}
                         aria-label={t.keybindingsSearchPlaceholder}
                         data-testid="keybindings-search-input"
-                        className="ecs-bare-input min-w-0 flex-1 bg-transparent font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478]"
+                        className="ecs-bare-input min-w-0 flex-1 bg-transparent text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
                       />
                       {kbQuery && (
                         <button
                           type="button"
                           onClick={() => setKbQuery('')}
                           aria-label={t.clear}
-                          className="text-[#8C8478] hover:text-[#F4ECDC]"
+                          className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                         >
-                          <X className="h-3.5 w-3.5" />
+                          <X className="h-3.5 w-3.5" strokeWidth={1.6} />
                         </button>
                       )}
                     </div>
@@ -1377,24 +1358,24 @@ export function SettingsPage({
                       ))}
                     </div>
 
-                    <p className="font-mono text-[10.5px] leading-snug text-[#8C8478]">
+                    <p className="text-[12px] leading-snug text-[var(--text-muted)]">
                       {t.keybindingsWheelHint}
                     </p>
                   </div>
 
                   {/* Grouped shortcut rows */}
                   {visibleGroups.length === 0 ? (
-                    <div className="py-8 text-center font-mono text-[12px] text-[#8C8478]">
+                    <div className="py-8 text-center text-[13px] text-[var(--text-muted)]">
                       {t.keybindingsNoMatches}
                     </div>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-5">
                       {visibleGroups.map(({ group, defs }) => (
                         <div key={group}>
-                          <h3 className="mb-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#8C8478]">
+                          <h3 className="mb-2 text-[12px] font-medium text-[var(--text-secondary)]">
                             {t.keybindingsGroups[group]}
                           </h3>
-                          <div className="border border-[#2A2522] bg-[#070606]">
+                          <div className="overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
                             {defs.map((def) => {
                               const entry = getKeybindingById(settings.keybindings, def.id) ?? {
                                 id: def.id,
@@ -1416,19 +1397,19 @@ export function SettingsPage({
                                   key={def.id}
                                   data-testid={`keybinding-row-${def.id}`}
                                   data-enabled={entry.enabled ? 'true' : 'false'}
-                                  className={`flex flex-wrap items-center justify-between gap-2.5 border-b border-[rgba(244,236,220,0.08)] px-3 py-2.5 last:border-b-0 ${
-                                    !entry.enabled ? 'opacity-60' : ''
+                                  className={`flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] px-3.5 py-2.5 last:border-b-0 ${
+                                    !entry.enabled ? 'opacity-55' : ''
                                   }`}
                                 >
                                   <div className="min-w-[180px] flex-1">
-                                    <div className="font-mono text-[12px] font-bold text-[#F4ECDC]">
+                                    <div className="text-[13px] font-medium text-[var(--text-primary)]">
                                       {meta.title}
                                     </div>
-                                    <div className="mt-0.5 font-mono text-[10.5px] leading-snug text-[#8C8478]">
+                                    <div className="mt-0.5 text-[12px] leading-snug text-[var(--text-muted)]">
                                       {meta.desc}
                                     </div>
                                     {isRecording && (
-                                      <div className="mt-1 font-mono text-[10.5px] text-[#FF3B2F]">
+                                      <div className="mt-1 text-[12px] text-[var(--accent)]">
                                         {recordingHint ?? t.keybindingsCancelHint}
                                       </div>
                                     )}
@@ -1436,9 +1417,9 @@ export function SettingsPage({
                                       <div
                                         role="alert"
                                         data-testid={`keybinding-conflict-${def.id}`}
-                                        className="mt-1 flex items-center gap-1.5 font-mono text-[10.5px] text-[#FF3B2F]"
+                                        className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--accent)]"
                                       >
-                                        <AlertTriangle className="h-3 w-3 shrink-0" />
+                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
                                         <span>
                                           {t.keybindingsConflictWith(
                                             conflicts
@@ -1471,12 +1452,12 @@ export function SettingsPage({
                                           setRecordingHint(null);
                                         }
                                       }}
-                                      className={`ecs-btn-anim min-w-[116px] border px-2.5 py-1 text-center font-mono text-[11px] font-bold ${
+                                      className={`ecs-btn-anim min-w-[116px] rounded-[6px] border px-2.5 py-1 text-center font-mono text-[11.5px] font-medium ${
                                         isRecording
-                                          ? 'border-[#FF3B2F] bg-[#B00203] text-[#F4ECDC]'
+                                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                                           : entry.combo
-                                            ? 'border-[#2A2522] bg-[#0D0708] text-[#F4ECDC] hover:border-[#B00203]'
-                                            : 'border-[#2A2522] bg-[#0D0708] text-[#8C8478] hover:border-[#B00203] hover:text-[#F4ECDC]'
+                                            ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                                       }`}
                                     >
                                       {isRecording
@@ -1493,9 +1474,9 @@ export function SettingsPage({
                                         onClick={() => clearKeybinding(def.id)}
                                         aria-label={`${t.keybindingsClearBtn} ${meta.title}`}
                                         title={t.keybindingsClearBtn}
-                                        className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center border border-[#2A2522] bg-[#0D0708] text-[#8C8478] hover:border-[#B00203] hover:text-[#F4ECDC]"
+                                        className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                                       >
-                                        <X className="h-3 w-3" />
+                                        <X className="h-3.5 w-3.5" strokeWidth={1.6} />
                                       </button>
                                     )}
 
@@ -1506,9 +1487,9 @@ export function SettingsPage({
                                         onClick={() => resetOneKeybinding(def.id)}
                                         aria-label={`${t.reset} ${meta.title}`}
                                         title={t.reset}
-                                        className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center border border-[#2A2522] bg-[#0D0708] text-[#CFC6B4] hover:border-[#B00203] hover:text-[#F4ECDC]"
+                                        className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                                       >
-                                        <RotateCcw className="h-3 w-3" />
+                                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                                       </button>
                                     )}
 
@@ -1564,35 +1545,36 @@ export function SettingsPage({
 
               return (
                 <div data-testid="settings-updates-section">
-                  <h2 className="mb-3 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-[#FF3B2F]">
+                  <h2 className="mb-3 text-[14px] font-semibold text-[var(--text-primary)]">
                     {t.sectionUpdates}
                   </h2>
 
                   {/* Status + progress card */}
-                  <div className="mb-4 border border-[#2A2522] bg-[#070606] p-4">
+                  <div className="mb-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-[220px] flex-1 items-start gap-2.5">
                         {updateState.status === 'error' ? (
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B2F]" />
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.6} />
                         ) : updateState.status === 'downloaded' ||
                           updateState.status === 'up-to-date' ? (
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B2F]" />
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.8} />
                         ) : (
                           <RefreshCw
-                            className={`mt-0.5 h-4 w-4 shrink-0 text-[#FF3B2F] ${
+                            className={`mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)] ${
                               updateState.status === 'checking' ? 'animate-spin' : ''
                             }`}
+                            strokeWidth={1.5}
                           />
                         )}
                         <div className="min-w-0">
                           <div
                             data-testid="update-status-text"
-                            className="font-mono text-[12.5px] font-bold text-[#F4ECDC]"
+                            className="text-[13px] font-medium text-[var(--text-primary)]"
                           >
                             {statusText}
                           </div>
                           {updateState.status === 'unavailable' && (
-                            <p className="mt-1 font-mono text-[11px] leading-snug text-[#8C8478]">
+                            <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
                               {t.updateDevHint}
                             </p>
                           )}
@@ -1605,9 +1587,9 @@ export function SettingsPage({
                             type="button"
                             data-testid="update-download-btn"
                             onClick={onDownloadUpdate}
-                            className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 bg-[#B00203] px-3 py-1.5 font-mono text-[11px] font-bold text-[#F4ECDC] hover:bg-[#F4ECDC] hover:text-[#070606]"
+                            className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] bg-[var(--accent)] px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90"
                           >
-                            <Download className="h-3.5 w-3.5" />
+                            <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
                             {t.updateDownloadAndInstall(updateState.availableVersion)}
                           </button>
                         )}
@@ -1616,9 +1598,9 @@ export function SettingsPage({
                             type="button"
                             data-testid="update-install-btn"
                             onClick={onInstallUpdate}
-                            className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 bg-[#F4ECDC] px-3 py-1.5 font-mono text-[11px] font-bold text-[#070606] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                            className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] bg-[var(--accent)] px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90"
                           >
-                            <RotateCw className="h-3.5 w-3.5" />
+                            <RotateCw className="h-3.5 w-3.5" strokeWidth={1.6} />
                             {t.updateRestartAndInstall}
                           </button>
                         )}
@@ -1627,12 +1609,13 @@ export function SettingsPage({
                           data-testid="update-check-btn"
                           disabled={!updateState.supported || isBusy}
                           onClick={onCheckUpdates}
-                          className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 border border-[#2A2522] bg-[#1A1715] px-3 py-1.5 font-mono text-[11px] font-bold text-[#F4ECDC] hover:border-[#B00203] disabled:cursor-not-allowed disabled:opacity-45"
+                          className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <RefreshCw
-                            className={`h-3 w-3 ${
+                            className={`h-3.5 w-3.5 ${
                               updateState.status === 'checking' ? 'animate-spin' : ''
                             }`}
+                            strokeWidth={1.5}
                           />
                           {t.updateCheckNow}
                         </button>
@@ -1641,9 +1624,9 @@ export function SettingsPage({
 
                     {showProgress && (
                       <div className="mt-4">
-                        <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
-                          <span className="font-bold text-[#F4ECDC]">{updateState.progress}%</span>
-                          <span className="text-[#8C8478]">
+                        <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[11.5px] tabular-nums">
+                          <span className="font-medium text-[var(--text-primary)]">{updateState.progress}%</span>
+                          <span className="text-[var(--text-muted)]">
                             {updateState.totalBytes > 0
                               ? `${formatBytesCompact(updateState.transferredBytes)} / ${formatBytesCompact(updateState.totalBytes)}`
                               : formatBytesCompact(updateState.transferredBytes)}
@@ -1657,10 +1640,10 @@ export function SettingsPage({
                           aria-valuemax={100}
                           aria-valuenow={updateState.progress}
                           data-testid="update-progress-bar"
-                          className="h-[14px] w-full overflow-hidden border border-[#2A2522] bg-[#0D0708] p-[2px]"
+                          className="h-[6px] w-full overflow-hidden rounded-full bg-[var(--bg-hover)]"
                         >
                           <div
-                            className="h-full bg-[#B00203] transition-[width] duration-200"
+                            className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
                             style={{ width: `${Math.max(0, Math.min(100, updateState.progress))}%` }}
                           />
                         </div>
@@ -1670,27 +1653,27 @@ export function SettingsPage({
 
                   {/* Version & cadence rows */}
                   <SettingRow title={t.updateCurrentVersion}>
-                    <span className="font-mono text-[12px] font-bold tabular-nums text-[#F4ECDC]">
+                    <span className="font-mono text-[12.5px] tabular-nums text-[var(--text-primary)]">
                       {updateState.currentVersion ? `v${updateState.currentVersion}` : '—'}
                     </span>
                   </SettingRow>
 
                   {updateState.availableVersion && (
                     <SettingRow title={t.updateAvailableVersion}>
-                      <span className="font-mono text-[12px] font-bold tabular-nums text-[#FF3B2F]">
+                      <span className="font-mono text-[12.5px] font-medium tabular-nums text-[var(--accent)]">
                         v{updateState.availableVersion}
                       </span>
                     </SettingRow>
                   )}
 
                   <SettingRow title={t.updateIntervalLabel}>
-                    <span className="font-mono text-[11.5px] text-[#CFC6B4]">
+                    <span className="text-[12.5px] text-[var(--text-secondary)]">
                       {t.updateIntervalValue}
                     </span>
                   </SettingRow>
 
                   <SettingRow title={t.updateLastChecked}>
-                    <span className="font-mono text-[11.5px] tabular-nums text-[#CFC6B4]">
+                    <span className="font-mono text-[12px] tabular-nums text-[var(--text-secondary)]">
                       {lastCheckedText ?? t.updateNeverChecked}
                     </span>
                   </SettingRow>
@@ -1705,11 +1688,11 @@ export function SettingsPage({
                   </SettingRow>
 
                   {updateState.releaseNotes && (
-                    <div className="mt-4 border border-[#2A2522] bg-[#070606] p-3.5">
-                      <div className="mb-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#8C8478]">
+                    <div className="mt-4 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+                      <div className="mb-1.5 text-[12px] font-medium text-[var(--text-secondary)]">
                         {t.updateReleaseNotes}
                       </div>
-                      <pre className="whitespace-pre-wrap break-words font-mono text-[11.5px] leading-relaxed text-[#CFC6B4]">
+                      <pre className="whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed text-[var(--text-secondary)]">
                         {updateState.releaseNotes}
                       </pre>
                     </div>

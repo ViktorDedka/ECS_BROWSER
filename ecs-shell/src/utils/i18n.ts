@@ -90,6 +90,7 @@ export interface ShellStrings {
   bookmarkFolders: string;
   switchToHorizontalTabs: string;
   resizeVerticalTabs: string;
+  resizeBookmarkPanel: string;
   // Omnibox suggestions
   omniboxSuggestionsLabel: string;
   navigateToUrl: string;
@@ -437,6 +438,7 @@ const RU: ShellStrings = {
   bookmarkFolders: 'Папки закладок',
   switchToHorizontalTabs: 'Переключить на горизонтальные вкладки',
   resizeVerticalTabs: 'Изменить ширину панели вкладок',
+  resizeBookmarkPanel: 'Изменить ширину панели папок',
   omniboxSuggestionsLabel: 'Подсказки адресной строки',
   navigateToUrl: 'Перейти по адресу',
   searchWithEngine: (engine) => `Искать в ${engine}`,
@@ -892,6 +894,7 @@ const EN: ShellStrings = {
   bookmarkFolders: 'Bookmark folders',
   switchToHorizontalTabs: 'Switch to horizontal tabs',
   resizeVerticalTabs: 'Resize tab sidebar',
+  resizeBookmarkPanel: 'Resize folders sidebar',
   omniboxSuggestionsLabel: 'Address bar suggestions',
   navigateToUrl: 'Navigate to URL',
   searchWithEngine: (engine) => `Search with ${engine}`,

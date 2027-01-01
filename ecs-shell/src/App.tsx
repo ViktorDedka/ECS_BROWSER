@@ -59,7 +59,9 @@ import {
   togglePinTab,
   upsertBookmarkInFolder,
   upsertDownloadItem,
+  BOOKMARK_PANEL_DEFAULT_WIDTH,
   VERTICAL_TAB_RAIL_DEFAULT_WIDTH,
+  resolveBookmarkPanelWidth,
   resolveVerticalTabWidth,
   wakeTabById,
 } from './utils/browserState';
@@ -204,6 +206,29 @@ export default function App() {
     }
   }, []);
 
+  const [bookmarkFoldersOpen, setBookmarkFoldersOpen] = useState(false);
+  const [bookmarkPanelWidth, setBookmarkPanelWidth] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('ecs-shell-bookmark-panel-width'));
+      if (Number.isFinite(saved) && saved > 0) {
+        return resolveBookmarkPanelWidth(saved);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return BOOKMARK_PANEL_DEFAULT_WIDTH;
+  });
+
+  const handleResizeBookmarkPanelWidth = useCallback((rawWidth: number) => {
+    const next = resolveBookmarkPanelWidth(rawWidth);
+    setBookmarkPanelWidth(next);
+    try {
+      window.localStorage.setItem('ecs-shell-bookmark-panel-width', String(next));
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
   const [omniboxFocused, setOmniboxFocused] = useState(false);
   const [omniboxValue, setOmniboxValue] = useState('');
   const [suggestionIndex, setSuggestionIndex] = useState(0);
@@ -285,6 +310,8 @@ export default function App() {
 
     const derived = settings.customAccent ? deriveAccentPalette(settings.customAccent) : null;
     if (derived) {
+      root.style.setProperty('--accent', derived.blood);
+      root.style.setProperty('--accent-soft', `color-mix(in srgb, ${derived.blood} 14%, transparent)`);
       root.style.setProperty('--blood', derived.blood);
       root.style.setProperty('--blood-hi', derived.bloodHi);
       root.style.setProperty('--blood-text', derived.bloodText);
@@ -292,6 +319,8 @@ export default function App() {
       root.style.setProperty('--menu-hover', derived.menuHover);
       root.style.setProperty('--cta-hover', derived.ctaHover);
     } else {
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--accent-soft');
       root.style.removeProperty('--blood');
       root.style.removeProperty('--blood-hi');
       root.style.removeProperty('--blood-text');
@@ -476,7 +505,7 @@ export default function App() {
   }, []);
 
   const dismissTransientPopover = useCallback(() => {
-    setActivePopover((prev) => (prev === 'bookmarkTree' ? prev : null));
+    setActivePopover(null);
   }, []);
 
   const resolveDefaultNewTabUrl = useCallback((): string => {
@@ -1445,7 +1474,8 @@ export default function App() {
           handleToggleTabLayout();
           break;
         case 'openFolders':
-          setActivePopover('bookmarkTree');
+          setActivePopover(null);
+          setBookmarkFoldersOpen(true);
           break;
         case 'toggleSleep':
           if (item.tabId) handleToggleSleepTab(item.tabId);
@@ -1620,7 +1650,7 @@ export default function App() {
     });
   }, []);
 
-  // Close popovers and context menu when clicking outside chrome (bookmarkTree stays open until ×)
+  // Close transient popovers and context menu when clicking outside chrome (folders sidebar stays open until × / Ctrl+B)
   useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
       if (contextMenu) {
@@ -1628,7 +1658,6 @@ export default function App() {
       }
       if (
         activePopover &&
-        activePopover !== 'bookmarkTree' &&
         chromeRef.current &&
         !chromeRef.current.contains(e.target as Node)
       ) {
@@ -1653,7 +1682,7 @@ export default function App() {
           handleCloseFindBar();
           return;
         }
-        if (activePopover && activePopover !== 'bookmarkTree') {
+        if (activePopover) {
           setActivePopover(null);
           return;
         }
@@ -1749,7 +1778,7 @@ export default function App() {
         case 'openBookmarkFolders':
           setContextMenu(null);
           setOmniboxFocused(false);
-          setActivePopover((prev) => (prev === 'bookmarkTree' ? null : 'bookmarkTree'));
+          setBookmarkFoldersOpen((prev) => !prev);
           break;
         case 'openHistory':
           setContextMenu(null);
@@ -1805,23 +1834,18 @@ export default function App() {
 
   if (windowState !== 'open') {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#070606]">
+      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-chrome)]">
         <button
           type="button"
           onClick={() => setWindowState('open')}
-          className="pixel-btn flex items-center gap-3 bg-[#F4ECDC] px-4 py-2.5 font-mono text-[13px] font-bold text-[#070606] transition-colors hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+          className="ecs-btn-anim flex items-center gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2.5 text-[13px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
         >
-          <span
-            className="font-pixel text-[11px] uppercase leading-none"
-            style={{ textShadow: '1.5px 1.5px 0 var(--blood)' }}
-          >
-            ECS
+          <span className="flex items-center gap-1.5">
+            <span className="h-[6px] w-[6px] rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-semibold tracking-[-0.015em]">ECS</span>
           </span>
-          <span>
+          <span className="text-[var(--text-secondary)]">
             {windowState === 'minimized' ? shellStrings.restoreShell : shellStrings.reopenShell}
-          </span>
-          <span className="flex h-[20px] w-[20px] items-center justify-center bg-[#B8D8F0] text-[#070606]">
-            ↗
           </span>
         </button>
       </div>
@@ -1836,24 +1860,24 @@ export default function App() {
 
   return (
     <div
-      className={`flex h-screen w-screen flex-col bg-[#070606] transition-[padding] duration-150 ${
-        isMaximized ? 'p-0' : 'p-3'
+      className={`flex h-screen w-screen flex-col bg-[var(--bg-chrome)] transition-[padding] duration-150 ${
+        isMaximized ? 'p-0' : 'p-2.5'
       }`}
     >
       {/* Electron Window Shell Container */}
       <div
-        className={`relative flex h-full w-full flex-col overflow-hidden bg-[#070606] ${
+        className={`relative flex h-full w-full flex-col overflow-hidden bg-[var(--bg-canvas)] ${
           isMaximized
             ? 'rounded-none border-0'
-            : 'border border-[#2A2522] shadow-[6px_6px_0_0_#6E0102]'
+            : 'rounded-[10px] border border-[var(--border-subtle)] shadow-[0_18px_48px_rgba(0,0,0,0.55)]'
         }`}
       >
-        {/* Top Browser Chrome: 92px 2-row in horizontal mode, 50px single-row in vertical mode */}
+        {/* Top Browser Chrome: 86px 2-row in horizontal mode, 46px single-row in vertical mode */}
         <header
           ref={chromeRef}
           data-testid="browser-chrome"
-          className={`ecs-drag-region relative z-40 w-full shrink-0 bg-[#0D0708] ${
-            tabLayout === 'vertical' ? 'h-[50px]' : 'h-[92px]'
+          className={`ecs-drag-region relative z-40 w-full shrink-0 bg-[var(--bg-chrome)] ${
+            tabLayout === 'vertical' ? 'h-[46px]' : 'h-[86px]'
           }`}
         >
           {/* Row 1: Tab Strip & Window Controls (42px, shown only in horizontal mode) */}
@@ -1942,27 +1966,19 @@ export default function App() {
                     onClick={() => setActivePopover(activePopover === 'about' ? null : 'about')}
                     aria-label={shellStrings.aboutEcsShell}
                     aria-expanded={activePopover === 'about'}
-                    className={`pixel-btn-sm flex h-[28px] items-center gap-1.5 px-2 transition-colors whitespace-nowrap shrink-0 ${
+                    className={`ecs-btn-anim flex h-[28px] shrink-0 items-center gap-1.5 rounded-[7px] px-2 whitespace-nowrap ${
                       activePopover === 'about'
-                        ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
-                        : 'text-[#F4ECDC] hover:bg-[rgb(79,18,32)]'
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                     }`}
                   >
-                    <span
-                      className="font-pixel text-[11px] uppercase leading-none tracking-[0.04em]"
-                      style={{ textShadow: '2px 2px 0 var(--blood)' }}
-                    >
+                    <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                    <span className="text-[13px] font-semibold leading-none tracking-[-0.015em]">
                       ECS
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#B00203] font-mono text-[6.5px] font-bold leading-none text-[#F4ECDC]"
-                    >
-                      ®
                     </span>
                   </button>
                   <div
-                    className="ml-2 h-[16px] w-px bg-[rgba(244,236,220,0.14)]"
+                    className="ml-2 h-[14px] w-px bg-[var(--border-subtle)]"
                     aria-hidden="true"
                   />
                 </div>
@@ -1971,7 +1987,7 @@ export default function App() {
             trailingSlot={
               tabLayout === 'vertical' ? (
                 <div
-                  className="ml-1 flex h-full shrink-0 items-center border-l border-[rgba(244,236,220,0.08)]"
+                  className="ml-1 flex h-full shrink-0 items-center border-l border-[var(--border-subtle)]"
                   role="group"
                   aria-label={shellStrings.windowControls}
                 >
@@ -1980,21 +1996,21 @@ export default function App() {
                     onClick={handleMinimizeWindow}
                     aria-label={shellStrings.minimizeWindow}
                     title={shellStrings.minimize}
-                    className="ecs-btn-anim ecs-icon-pop flex h-full w-[42px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim flex h-full w-[42px] items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <Minus className="h-[13px] w-[13px]" strokeWidth={2} />
+                    <Minus className="h-[14px] w-[14px]" strokeWidth={1.5} />
                   </button>
                   <button
                     type="button"
                     onClick={handleToggleMaximizeWindow}
                     aria-label={isMaximized ? shellStrings.restoreWindow : shellStrings.maximizeWindow}
                     title={isMaximized ? shellStrings.restore : shellStrings.maximize}
-                    className="ecs-btn-anim ecs-icon-pop flex h-full w-[42px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim flex h-full w-[42px] items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   >
                     {isMaximized ? (
-                      <Copy className="h-[11px] w-[11px] rotate-90" strokeWidth={2} />
+                      <Copy className="h-[11.5px] w-[11.5px] rotate-90" strokeWidth={1.5} />
                     ) : (
-                      <Square className="h-[11px] w-[11px]" strokeWidth={2} />
+                      <Square className="h-[11px] w-[11px]" strokeWidth={1.5} />
                     )}
                   </button>
                   <button
@@ -2002,9 +2018,9 @@ export default function App() {
                     onClick={handleCloseWindow}
                     aria-label={shellStrings.closeWindow}
                     title={shellStrings.close}
-                    className="ecs-btn-anim ecs-x-spin flex h-full w-[44px] items-center justify-center text-[#CFC6B4] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim flex h-full w-[44px] items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--accent)] hover:text-white"
                   >
-                    <X className="h-[14px] w-[14px]" strokeWidth={2.1} />
+                    <X className="h-[14.5px] w-[14.5px]" strokeWidth={1.5} />
                   </button>
                 </div>
               ) : undefined
@@ -2017,9 +2033,9 @@ export default function App() {
               suggestions={suggestions}
               selectedIndex={suggestionIndex}
               locale={settings.locale}
-              topOffset={tabLayout === 'vertical' ? 48 : 90}
-              leftOffset={tabLayout === 'vertical' ? 266 : 118}
-              rightOffset={tabLayout === 'vertical' ? 347 : 225}
+              topOffset={tabLayout === 'vertical' ? 46 : 86}
+              leftOffset={tabLayout === 'vertical' ? 256 : 112}
+              rightOffset={tabLayout === 'vertical' ? 340 : 220}
               onSelect={handleSelectSuggestion}
               onHover={setSuggestionIndex}
             />
@@ -2091,44 +2107,25 @@ export default function App() {
             }
             onUpdatePermission={handleUpdatePermission}
             onOpenExternal={handleOpenExternal}
-            onOpenPopover={(p) => setActivePopover(p)}
-          />
-
-          {/* Nested Bookmark Folder Tree Organizer (stays open until × is clicked) */}
-          {activePopover === 'bookmarkTree' && (
-            <BookmarkTreePopover
-              tabLayout={tabLayout}
-              verticalTabWidth={verticalTabWidth}
-              locale={settings.locale}
-              openBookmarksInNewTab={settings.openBookmarksInNewTab}
-              activeTab={activeTab}
-              bookmarks={bookmarks}
-              folders={bookmarkFolders}
-              onClose={() => setActivePopover(null)}
-              onNavigateActive={handleNavigateActive}
-              onNewTab={handleNewTab}
-              onCreateFolder={handleCreateFolder}
-              onRenameFolder={handleRenameFolder}
-              onDeleteFolder={handleDeleteFolder}
-              onMoveFolder={handleMoveFolder}
-              onAddBookmark={handleAddBookmarkToFolder}
-              onUpsertBookmark={handleUpsertBookmarkInFolder}
-              onRemoveBookmark={(id) =>
-                setBookmarks((prev) => prev.filter((b) => b.id !== id))
+            onOpenPopover={(p) => {
+              if (p === 'bookmarkTree') {
+                setActivePopover(null);
+                setBookmarkFoldersOpen(true);
+              } else {
+                setActivePopover(p);
               }
-              onMoveBookmark={handleMoveBookmark}
-            />
-          )}
+            }}
+          />
         </header>
 
-        {/* Body region: optional left VerticalTabRail + persistent <webview> host + Split View overlay */}
+        {/* Body region: optional left VerticalTabRail + optional docked Bookmark Folders sidebar + persistent <webview> host + Split View overlay */}
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           {tabLayout === 'vertical' && (
             <VerticalTabRail
               tabs={tabs}
               activeTabId={activeTab.id}
               splitTabIds={splitTabIds}
-              bookmarkTreeOpen={activePopover === 'bookmarkTree'}
+              bookmarkTreeOpen={bookmarkFoldersOpen}
               locale={settings.locale}
               width={verticalTabWidth}
               onResizeWidth={handleResizeVerticalTabWidth}
@@ -2138,7 +2135,7 @@ export default function App() {
               onToggleBookmarkTree={() => {
                 setContextMenu(null);
                 setOmniboxFocused(false);
-                setActivePopover((prev) => (prev === 'bookmarkTree' ? null : 'bookmarkTree'));
+                setBookmarkFoldersOpen((prev) => !prev);
               }}
               onToggleMute={handleToggleMute}
               onReorderTabs={(sourceId, targetId) =>
@@ -2155,11 +2152,37 @@ export default function App() {
             />
           )}
 
+          {/* Docked, resizable Bookmark Folder Tree sidebar (toggled by Ctrl+B or Folders button) */}
+          {bookmarkFoldersOpen && (
+            <BookmarkTreePopover
+              width={bookmarkPanelWidth}
+              onResizeWidth={handleResizeBookmarkPanelWidth}
+              locale={settings.locale}
+              openBookmarksInNewTab={settings.openBookmarksInNewTab}
+              activeTab={activeTab}
+              bookmarks={bookmarks}
+              folders={bookmarkFolders}
+              onClose={() => setBookmarkFoldersOpen(false)}
+              onNavigateActive={handleNavigateActive}
+              onNewTab={handleNewTab}
+              onCreateFolder={handleCreateFolder}
+              onRenameFolder={handleRenameFolder}
+              onDeleteFolder={handleDeleteFolder}
+              onMoveFolder={handleMoveFolder}
+              onAddBookmark={handleAddBookmarkToFolder}
+              onUpsertBookmark={handleUpsertBookmarkInFolder}
+              onRemoveBookmark={(id) =>
+                setBookmarks((prev) => prev.filter((b) => b.id !== id))
+              }
+              onMoveBookmark={handleMoveBookmark}
+            />
+          )}
+
           {/* Persistent <webview> container — never reparented on Split View toggle */}
           <main
             data-testid="webview-viewport"
             aria-label={settings.locale === 'ru' ? 'Окно браузера' : 'Webview viewport'}
-            className="relative flex-1 min-w-0 bg-[#070606]"
+            className="relative flex-1 min-w-0 bg-[var(--bg-canvas)]"
           >
             <WebViewHost
               ref={webviewHostRef}
@@ -2390,14 +2413,14 @@ export default function App() {
               <div
                 role="alert"
                 data-testid="load-error-bar"
-                className={`absolute inset-x-3 z-30 flex items-center justify-between gap-3 border border-[#B00203] bg-[#0D0708]/95 px-3 py-2 font-mono text-[12px] text-[#F4ECDC] shadow-[4px_4px_0_0_#6E0102] ${
+                className={`ecs-popover ecs-popover-enter absolute inset-x-3 z-30 flex items-center justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] text-[var(--text-primary)] ${
                   isSplitActive ? 'top-[38px]' : 'top-3'
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-[#FF3B2F]" strokeWidth={2.2} />
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.6} />
                   <span className="truncate">
-                    <strong className="text-[#FF3B2F]">ERR {activeError.code}</strong>{' '}
+                    <strong className="font-mono font-medium text-[var(--accent)]">ERR {activeError.code}</strong>{' '}
                     {activeError.description}
                     {activeError.validatedURL ? ` — ${activeError.validatedURL}` : ''}
                   </span>
@@ -2406,9 +2429,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleReloadTab(activeTab.id)}
-                    className="ecs-btn-anim pixel-btn-sm flex items-center gap-1.5 bg-[#F4ECDC] px-2.5 py-1 text-[11px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim flex items-center gap-1.5 rounded-[7px] bg-[var(--bg-hover)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white"
                   >
-                    <RotateCw className="h-3 w-3" />
+                    <RotateCw className="h-3.5 w-3.5" strokeWidth={1.5} />
                     {shellStrings.reload}
                   </button>
                   <button
@@ -2419,9 +2442,9 @@ export default function App() {
                       )
                     }
                     aria-label={shellStrings.dismissError}
-                    className="ecs-btn-anim ecs-x-spin flex h-6 w-6 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" strokeWidth={1.6} />
                   </button>
                 </div>
               </div>
@@ -2501,20 +2524,20 @@ export default function App() {
               role="dialog"
               aria-modal="true"
               aria-label={t.confirmCloseOthersTitle}
-              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4"
               onMouseDown={() => setConfirmCloseOthersTabId(null)}
             >
               <div
                 onMouseDown={(e) => e.stopPropagation()}
-                className="pixel-popover ecs-popover-enter w-full max-w-[380px] p-5 font-mono text-[#F4ECDC]"
+                className="ecs-popover ecs-popover-enter w-full max-w-[380px] rounded-[12px] p-5 text-[var(--text-primary)]"
               >
-                <div className="text-[14px] font-bold">{t.confirmCloseOthersTitle}</div>
-                <p className="mt-2 text-[12px] text-[#CFC6B4]">{t.confirmCloseOthersDesc(count)}</p>
-                <div className="mt-4 flex justify-end gap-2">
+                <div className="text-[15px] font-semibold">{t.confirmCloseOthersTitle}</div>
+                <p className="mt-2 text-[13px] text-[var(--text-secondary)]">{t.confirmCloseOthersDesc(count)}</p>
+                <div className="mt-5 flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmCloseOthersTabId(null)}
-                    className="ecs-btn-anim border border-[#2A2522] bg-[#1A1715] px-3 py-1.5 text-[11.5px] text-[#CFC6B4] hover:border-[#F4ECDC] hover:text-[#F4ECDC]"
+                    className="ecs-btn-anim rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   >
                     {t.cancel}
                   </button>
@@ -2527,7 +2550,7 @@ export default function App() {
                       setActiveTabId(targetId);
                       setSplitView((prev) => ({ ...prev, enabled: false, activePane: 'left' }));
                     }}
-                    className="ecs-btn-anim pixel-btn-sm bg-[#B00203] px-3 py-1.5 text-[11.5px] font-bold text-[#F4ECDC] hover:bg-[#D10F0C]"
+                    className="ecs-btn-anim rounded-[7px] bg-[var(--accent)] px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90"
                   >
                     {t.confirmCloseOthersAction}
                   </button>

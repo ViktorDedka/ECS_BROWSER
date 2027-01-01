@@ -33,11 +33,15 @@ import {
   togglePinTab,
   upsertBookmarkInFolder,
   upsertDownloadItem,
+  BOOKMARK_PANEL_DEFAULT_WIDTH,
+  BOOKMARK_PANEL_MAX_WIDTH,
+  BOOKMARK_PANEL_MIN_WIDTH,
   VERTICAL_TAB_RAIL_COLLAPSED_WIDTH,
   VERTICAL_TAB_RAIL_DEFAULT_WIDTH,
   VERTICAL_TAB_RAIL_MAX_WIDTH,
   VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH,
   isVerticalTabRailCollapsed,
+  resolveBookmarkPanelWidth,
   resolveVerticalTabWidth,
   wakeTabById,
 } from './browserState';
@@ -439,3 +443,11 @@ test('vertical tab rail width clamps expanded range and snaps cleanly to icon-on
   assert.equal(isVerticalTabRailCollapsed(VERTICAL_TAB_RAIL_COLLAPSED_WIDTH), true);
   assert.equal(isVerticalTabRailCollapsed(VERTICAL_TAB_RAIL_MIN_EXPANDED_WIDTH), false);
 });
+
+test('bookmark folders panel width clamps safely within bounds', () => {
+  assert.equal(resolveBookmarkPanelWidth(Number.NaN), BOOKMARK_PANEL_DEFAULT_WIDTH);
+  assert.equal(resolveBookmarkPanelWidth(100), BOOKMARK_PANEL_MIN_WIDTH);
+  assert.equal(resolveBookmarkPanelWidth(333.4), 333);
+  assert.equal(resolveBookmarkPanelWidth(900), BOOKMARK_PANEL_MAX_WIDTH);
+});
+

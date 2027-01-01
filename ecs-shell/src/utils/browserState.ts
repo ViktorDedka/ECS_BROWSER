@@ -1059,3 +1059,17 @@ export function isVerticalTabRailCollapsed(width: number): boolean {
   return Number.isFinite(width) && width < VERTICAL_TAB_RAIL_COMPACT_THRESHOLD;
 }
 
+export const BOOKMARK_PANEL_MIN_WIDTH = 220;
+export const BOOKMARK_PANEL_DEFAULT_WIDTH = 320;
+export const BOOKMARK_PANEL_MAX_WIDTH = 560;
+
+export function resolveBookmarkPanelWidth(rawWidth: number): number {
+  if (!Number.isFinite(rawWidth)) {
+    return BOOKMARK_PANEL_DEFAULT_WIDTH;
+  }
+  return Math.round(
+    Math.min(BOOKMARK_PANEL_MAX_WIDTH, Math.max(BOOKMARK_PANEL_MIN_WIDTH, rawWidth)),
+  );
+}
+
+

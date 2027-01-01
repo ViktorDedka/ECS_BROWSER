@@ -105,12 +105,12 @@ export function SplitViewport({
         aria-label={t.splitPaneHeader(pane)}
         onMouseDown={() => onFocusPane(pane)}
         style={{ width: pct }}
-        className="pointer-events-auto relative flex h-[28px] min-w-0 items-center justify-between gap-2 border-b border-[rgba(244,236,220,0.08)] bg-[#0D0708] px-2"
+        className="pointer-events-auto relative flex h-[28px] min-w-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-chrome)] px-2"
       >
         {isFocused && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#B00203]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-[var(--accent)]"
           />
         )}
 
@@ -131,29 +131,29 @@ export function SplitViewport({
               onFocusPane(pane);
             }}
             onClick={() => setOpenMenuPane((prev) => (prev === pane ? null : pane))}
-            className={`ecs-btn-anim pixel-btn-sm flex h-[22px] max-w-full min-w-0 items-center gap-1.5 px-1.5 text-left font-mono text-[11px] font-bold transition-colors ${
+            className={`ecs-btn-anim flex h-[22px] max-w-full min-w-0 items-center gap-1.5 rounded-[6px] px-1.5 text-left text-[12px] ${
               isMenuOpen
-                ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
+                ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
                 : isFocused
-                  ? 'text-[#F4ECDC] hover:bg-[rgb(79,18,32)]'
-                  : 'text-[#8C8478] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                  ? 'font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                  : 'font-normal text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <FaviconIcon favicon={tab.favicon} faviconUrl={tab.faviconUrl} className="h-3 w-3 shrink-0" />
+            <FaviconIcon favicon={tab.favicon} faviconUrl={tab.faviconUrl} className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{localizeTabTitle(tab, locale)}</span>
             {tab.sleeping && (
               <Moon
                 aria-label={t.sleepingLabel}
-                className="h-3 w-3 shrink-0 text-[#8C8478]"
-                strokeWidth={2}
+                className="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+                strokeWidth={1.5}
               />
             )}
             <ChevronDown
               aria-hidden="true"
-              className={`h-3 w-3 shrink-0 text-[#8C8478] transition-transform duration-200 ease-out ${
-                isMenuOpen ? 'rotate-180 text-[#FF3B2F]' : 'rotate-0'
+              className={`h-3 w-3 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+                isMenuOpen ? 'rotate-180 text-[var(--text-secondary)]' : 'rotate-0'
               }`}
-              strokeWidth={2.2}
+              strokeWidth={1.6}
             />
           </button>
 
@@ -163,12 +163,12 @@ export function SplitViewport({
               aria-label={t.selectPaneTab(pane)}
               data-testid={`split-tab-menu-${pane}`}
               onMouseDown={(e) => e.stopPropagation()}
-              className="pixel-popover ecs-popover-enter absolute left-0 top-[26px] z-50 w-[308px] max-w-[calc(100vw-24px)] overflow-hidden p-1.5 font-mono text-[12px] text-[#F4ECDC]"
+              className="ecs-popover ecs-popover-enter absolute left-0 top-[26px] z-50 w-[308px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[10px] p-1.5 text-[13px] text-[var(--text-primary)]"
             >
-              <div className="mb-1 border-b border-[rgba(244,236,220,0.08)] px-2.5 pb-1.5 pt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8478]">
+              <div className="mb-1 border-b border-[var(--border-subtle)] px-2.5 pb-1.5 pt-0.5 text-[11.5px] font-medium text-[var(--text-muted)]">
                 {t.switchPaneTabHeading(pane)}
               </div>
-              <div className="pixel-scroll max-h-[260px] space-y-0.5 overflow-y-auto">
+              <div className="ecs-scroll max-h-[260px] space-y-0.5 overflow-y-auto">
                 {allTabs.map((item) => {
                   const isSelected = item.id === tab.id;
                   const isSleeping = Boolean(item.sleeping);
@@ -184,10 +184,10 @@ export function SplitViewport({
                       }}
                       className={`ecs-menu-row group flex w-full items-center gap-2.5 px-2.5 py-2 text-left ${
                         isSelected
-                          ? 'bg-[rgb(79,18,32)] text-[#F4ECDC]'
+                          ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
                           : isSleeping
-                            ? 'text-[#8C8478]'
-                            : 'text-[#CFC6B4]'
+                            ? 'text-[var(--text-muted)]'
+                            : 'text-[var(--text-secondary)]'
                       }`}
                     >
                       <FaviconIcon
@@ -197,28 +197,28 @@ export function SplitViewport({
                       />
                       <div className="min-w-0 flex-1">
                         <div
-                          className={`truncate text-[11.5px] leading-tight ${
-                            isSelected ? 'font-bold text-[#F4ECDC]' : 'font-medium group-hover:text-[#F4ECDC]'
+                          className={`truncate text-[13px] leading-tight ${
+                            isSelected ? 'font-medium text-[var(--text-primary)]' : 'font-normal group-hover:text-[var(--text-primary)]'
                           }`}
                         >
                           {localizeTabTitle(item, locale)}
                         </div>
-                        <div className="truncate text-[10px] leading-tight text-[#8C8478]">
+                        <div className="truncate font-mono text-[11px] leading-tight text-[var(--text-muted)]">
                           {item.url}
                         </div>
                       </div>
                       {isSleeping && (
                         <Moon
                           aria-hidden="true"
-                          className="h-3 w-3 shrink-0 text-[#8C8478]"
-                          strokeWidth={2}
+                          className="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+                          strokeWidth={1.5}
                         />
                       )}
                       {isSelected && (
                         <Check
                           aria-hidden="true"
-                          className="h-3.5 w-3.5 shrink-0 text-[#FF3B2F]"
-                          strokeWidth={2.5}
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                          strokeWidth={1.8}
                         />
                       )}
                     </button>
@@ -239,9 +239,9 @@ export function SplitViewport({
               }}
               aria-label={t.swapSplitPanes}
               title={t.swapSplitPanes}
-              className="ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[20px] w-[20px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+              className="ecs-btn-anim flex h-[20px] w-[20px] items-center justify-center rounded-[5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              <ArrowLeftRight className="h-3 w-3" strokeWidth={2} />
+              <ArrowLeftRight className="h-3 w-3" strokeWidth={1.5} />
             </button>
             <button
               type="button"
@@ -252,9 +252,9 @@ export function SplitViewport({
               aria-label={t.exitSplitView}
               title={t.exitSplitView}
               data-testid="split-close-btn"
-              className="ecs-btn-anim ecs-x-spin pixel-btn-sm flex h-[20px] w-[20px] items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+              className="ecs-btn-anim flex h-[20px] w-[20px] items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              <X className="h-3 w-3" strokeWidth={2.2} />
+              <X className="h-3 w-3" strokeWidth={1.6} />
             </button>
           </div>
         )}
@@ -273,7 +273,7 @@ export function SplitViewport({
       {/* Top 28px split header strip row */}
       <div className="relative z-30 flex h-[28px] w-full">
         {renderPaneHeader('left', leftTab)}
-        <div className="w-[5px] shrink-0 bg-[#1A1715]" aria-hidden="true" />
+        <div className="w-[5px] shrink-0 bg-[var(--bg-chrome)]" aria-hidden="true" />
         {renderPaneHeader('right', rightTab)}
       </div>
 
@@ -291,14 +291,14 @@ export function SplitViewport({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         style={{ left: `calc(${ratio * 100}% - 2.5px)` }}
-        className={`pointer-events-auto group absolute bottom-0 top-[28px] z-20 flex w-[5px] cursor-col-resize items-center justify-center transition-colors ${
-          dragging ? 'bg-[#B00203]' : 'bg-[#1A1715] hover:bg-[#B00203]'
+        className={`pointer-events-auto group absolute bottom-0 top-[28px] z-20 flex w-[5px] cursor-col-resize items-center justify-center transition-colors duration-150 ${
+          dragging ? 'bg-[var(--accent)]/60' : 'bg-[var(--border-subtle)] hover:bg-[var(--accent)]/50'
         }`}
       >
         <span
           aria-hidden="true"
-          className={`h-8 w-px transition-colors ${
-            dragging ? 'bg-[#F4ECDC]' : 'bg-[#2A2522] group-hover:bg-[#F4ECDC]'
+          className={`h-8 w-[1.5px] rounded-full transition-colors ${
+            dragging ? 'bg-[var(--text-primary)]' : 'bg-[var(--border-strong)] group-hover:bg-[var(--text-primary)]'
           }`}
         />
       </div>

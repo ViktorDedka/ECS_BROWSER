@@ -154,7 +154,7 @@ export function VerticalTabRail({
       data-collapsed={isCollapsed ? 'true' : 'false'}
       aria-label={t.verticalTabs}
       style={{ width }}
-      className="relative flex h-full shrink-0 flex-col border-r border-[rgba(244,236,220,0.1)] bg-[#0D0708] select-none"
+      className="relative flex h-full shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-chrome)] select-none"
     >
       {/* Full-screen pointer shield while dragging so <webview> never swallows pointer events */}
       {isResizing && (
@@ -164,9 +164,9 @@ export function VerticalTabRail({
         />
       )}
 
-      {/* Header */}
+      {/* Header — clean label without counter or duplicate + button */}
       {isCollapsed ? (
-        <div className="flex shrink-0 flex-col items-center gap-1.5 border-b border-[rgba(244,236,220,0.08)] py-2">
+        <div className="flex shrink-0 flex-col items-center gap-1 border-b border-[var(--border-subtle)] py-2">
           <button
             type="button"
             onClick={onToggleBookmarkTree}
@@ -174,35 +174,30 @@ export function VerticalTabRail({
             aria-expanded={bookmarkTreeOpen}
             title={t.bookmarkFolders}
             data-testid="vertical-folders-btn"
-            className={`ecs-btn-anim ecs-folder-nudge pixel-btn-sm flex h-[28px] w-[36px] items-center justify-center border ${
+            className={`ecs-btn-anim flex h-[30px] w-[36px] items-center justify-center rounded-[7px] ${
               bookmarkTreeOpen
-                ? 'border-[#FF3B2F] bg-[#B00203] text-[#F4ECDC]'
-                : 'border-[#2A2522] bg-[#1A1715] text-[#CFC6B4] hover:border-[#B00203] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Folder className="h-[13.5px] w-[13.5px]" strokeWidth={2.1} />
+            <Folder className="h-[15px] w-[15px]" strokeWidth={1.5} />
           </button>
           <button
             type="button"
             onClick={onSwitchToHorizontal}
             aria-label={t.switchToHorizontalTabs}
             title={t.horizontalTabs}
-            className="ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[26px] w-[36px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim flex h-[28px] w-[36px] items-center justify-center rounded-[7px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <PanelTop className="h-[13.5px] w-[13.5px]" strokeWidth={2} />
+            <PanelTop className="h-[14.5px] w-[14.5px]" strokeWidth={1.5} />
           </button>
         </div>
       ) : (
-        <div className="flex h-[38px] shrink-0 items-center justify-between gap-1 border-b border-[rgba(244,236,220,0.08)] px-2.5">
-          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-            <span className="truncate font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#8C8478]">
-              {t.tabsShort}
-            </span>
-            <span className="shrink-0 font-mono text-[10.5px] font-bold tabular-nums text-[#F4ECDC]">
-              {tabs.length}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
+        <div className="flex h-[38px] shrink-0 items-center justify-between gap-1 border-b border-[var(--border-subtle)] px-3">
+          <span className="truncate text-[12px] font-medium text-[var(--text-secondary)]">
+            {t.tabsShort}
+          </span>
+          <div className="flex shrink-0 items-center gap-0.5">
             <button
               type="button"
               onClick={onToggleBookmarkTree}
@@ -210,32 +205,22 @@ export function VerticalTabRail({
               aria-expanded={bookmarkTreeOpen}
               title={t.bookmarkFolders}
               data-testid="vertical-folders-btn"
-              className={`ecs-btn-anim ecs-folder-nudge pixel-btn-sm flex h-[24px] w-[24px] items-center justify-center border ${
+              className={`ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center rounded-[6px] ${
                 bookmarkTreeOpen
-                  ? 'border-[#FF3B2F] bg-[#B00203] text-[#F4ECDC]'
-                  : 'border-[#2A2522] bg-[#1A1715] text-[#CFC6B4] hover:border-[#B00203] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Folder className="h-[13px] w-[13px]" strokeWidth={2.1} />
-            </button>
-            <button
-              type="button"
-              onClick={onNewTab}
-              aria-label={t.newTab}
-              title={`${t.newTab} (Ctrl+T)`}
-              data-testid="vertical-new-tab-header-btn"
-              className="ecs-btn-anim ecs-plus-spin pixel-btn-sm flex h-[24px] w-[24px] items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:border-[#B00203] hover:bg-[#B00203] hover:text-[#F4ECDC]"
-            >
-              <Plus className="h-[13.5px] w-[13.5px]" strokeWidth={2.4} />
+              <Folder className="h-[14px] w-[14px]" strokeWidth={1.5} />
             </button>
             <button
               type="button"
               onClick={onSwitchToHorizontal}
               aria-label={t.switchToHorizontalTabs}
               title={t.horizontalTabs}
-              className="ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[24px] w-[24px] items-center justify-center text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]"
+              className="ecs-btn-anim flex h-[26px] w-[26px] items-center justify-center rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              <PanelTop className="h-[13.5px] w-[13.5px]" strokeWidth={2} />
+              <PanelTop className="h-[14px] w-[14px]" strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -244,7 +229,7 @@ export function VerticalTabRail({
       {/* Pinned tabs */}
       {pinnedTabs.length > 0 && (
         <div
-          className={`flex shrink-0 border-b border-[rgba(244,236,220,0.12)] ${
+          className={`flex shrink-0 border-b border-[var(--border-subtle)] ${
             isCollapsed ? 'flex-col items-center gap-1.5 py-2' : 'flex-wrap gap-1.5 p-2'
           }`}
         >
@@ -320,39 +305,39 @@ export function VerticalTabRail({
                 title={`${localizeTabTitle(tab, locale)}${isSleeping ? ` — ${t.sleepingLabel}` : ''}`}
                 onClick={() => onSelectTab(tab.id)}
                 onContextMenu={(e) => onTabContextMenu(e, tab.id)}
-                className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm relative flex h-[34px] items-center justify-center border ${
+                className={`ecs-btn-anim relative flex h-[34px] items-center justify-center rounded-[7px] ${
                   isCollapsed ? 'w-[36px]' : 'w-[38px]'
                 } ${
                   isDragSplit
-                    ? 'border-[#FF3B2F] bg-[rgb(79,18,32)] text-[#F4ECDC]'
+                    ? 'border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                     : isActive
-                      ? 'border-[#B00203] bg-[#0F0D0C] text-[#F4ECDC]'
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                       : isSplitMember
-                        ? 'border-[#B00203]/70 bg-[#1A1715] text-[#CFC6B4] hover:bg-[rgb(79,18,32)]'
-                        : 'border-[#2A2522] bg-[#1A1715] text-[#CFC6B4] hover:border-[#4A403A] hover:bg-[rgb(79,18,32)]'
+                        ? 'bg-[var(--bg-surface)]/50 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {isDragSplit && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[rgb(79,18,32)]/95"
+                    className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[7px] bg-[var(--accent-soft)]"
                   >
-                    <Columns2 className="h-3.5 w-3.5 text-[#FF3B2F]" strokeWidth={2.2} />
+                    <Columns2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
                   </span>
                 )}
                 {isActive && !isDragSplit && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#B00203]"
+                    className="pointer-events-none absolute inset-y-[7px] left-0 w-[2px] rounded-full bg-[var(--accent)]"
                   />
                 )}
                 {tab.isLoading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF3B2F]" strokeWidth={2.2} />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" strokeWidth={1.7} />
                 ) : (
                   <FaviconIcon
                     favicon={tab.favicon}
                     faviconUrl={tab.faviconUrl}
-                    className={`h-[14px] w-[14px] ${isSleeping ? 'opacity-45' : ''}`}
+                    className={`h-[15px] w-[15px] ${isSleeping ? 'opacity-45' : ''}`}
                   />
                 )}
               </button>
@@ -367,8 +352,8 @@ export function VerticalTabRail({
         role="tablist"
         aria-orientation="vertical"
         aria-label={t.openTabs}
-        className={`pixel-scroll flex-1 overflow-y-auto ${
-          isCollapsed ? 'flex flex-col items-center gap-2 py-2.5' : 'space-y-1 p-2'
+        className={`ecs-scroll flex-1 overflow-y-auto ${
+          isCollapsed ? 'flex flex-col items-center gap-1.5 py-2.5' : 'space-y-0.5 p-2'
         }`}
       >
         {regularTabs.map((tab) => {
@@ -459,13 +444,13 @@ export function VerticalTabRail({
                 {isDragBefore && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-[-2px] top-[-4px] z-30 h-[2px] bg-[#F2C811]"
+                    className="pointer-events-none absolute inset-x-[-2px] top-[-3px] z-30 h-[2px] rounded-full bg-[var(--accent)]"
                   />
                 )}
                 {isDragAfter && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-[-2px] bottom-[-4px] z-30 h-[2px] bg-[#F2C811]"
+                    className="pointer-events-none absolute inset-x-[-2px] bottom-[-3px] z-30 h-[2px] rounded-full bg-[var(--accent)]"
                   />
                 )}
 
@@ -482,28 +467,28 @@ export function VerticalTabRail({
                       onCloseTab(tab.id);
                     }
                   }}
-                  className={`ecs-btn-anim relative flex h-[36px] w-[36px] items-center justify-center border ${
+                  className={`ecs-btn-anim relative flex h-[36px] w-[36px] items-center justify-center rounded-[7px] ${
                     isDragSplit
-                      ? 'border-[#FF3B2F] bg-[rgb(79,18,32)] text-[#F4ECDC]'
+                      ? 'border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                       : isActive
-                        ? 'border-[#B00203] bg-[#0F0D0C] text-[#F4ECDC] shadow-[0_0_0_1px_rgba(176,2,3,0.45)]'
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                         : isSplitMember
-                          ? 'border-[#B00203]/70 bg-[#1A1715] text-[#CFC6B4] hover:bg-[rgb(79,18,32)]'
-                          : 'border-[#2A2522] bg-[#141010] text-[#CFC6B4] hover:border-[#4A403A] hover:bg-[rgb(79,18,32)]/85 hover:text-[#F4ECDC]'
+                          ? 'bg-[var(--bg-surface)]/50 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {isActive && !isDragSplit && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 w-[2px] bg-[#FF3B2F]"
+                      className="pointer-events-none absolute inset-y-[7px] left-0 w-[2px] rounded-full bg-[var(--accent)]"
                     />
                   )}
                   {isDragSplit && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[rgb(79,18,32)]/95"
+                      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[7px] bg-[var(--accent-soft)]"
                     >
-                      <Columns2 className="h-3.5 w-3.5 text-[#FF3B2F]" strokeWidth={2.2} />
+                      <Columns2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
                     </span>
                   )}
                   <span
@@ -512,7 +497,7 @@ export function VerticalTabRail({
                     }`}
                   >
                     {tab.isLoading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF3B2F]" strokeWidth={2.2} />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" strokeWidth={1.7} />
                     ) : (
                       <FaviconIcon
                         favicon={tab.favicon}
@@ -533,9 +518,9 @@ export function VerticalTabRail({
                   }}
                   aria-label={`${t.closeTab}: ${tabTitle}`}
                   title={`${t.closeTab} (Ctrl+W)`}
-                  className="pointer-events-none absolute -left-[5px] -top-[5px] z-20 flex h-[16px] w-[16px] items-center justify-center border border-[#4A403A] bg-[#0D0708] text-[#F4ECDC] opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 hover:border-[#B00203] hover:bg-[#B00203]"
+                  className="pointer-events-none absolute -left-[4px] -top-[4px] z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-popover)] text-[var(--text-secondary)] opacity-0 transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
-                  <X className="h-[9.5px] w-[9.5px]" strokeWidth={2.6} />
+                  <X className="h-[9.5px] w-[9.5px]" strokeWidth={2} />
                 </button>
 
                 {hasAudioIcon && (
@@ -547,14 +532,14 @@ export function VerticalTabRail({
                     }}
                     aria-label={tab.muted ? `${t.unmuteTab}: ${tabTitle}` : `${t.muteTab}: ${tabTitle}`}
                     title={tab.muted ? t.unmuteTab : t.muteTab}
-                    className={`absolute -bottom-[4px] -right-[4px] z-20 flex h-[14px] w-[14px] items-center justify-center border border-[#2A2522] bg-[#0D0708] hover:border-[#B00203] hover:bg-[#B00203] hover:text-[#F4ECDC] ${
-                      tab.muted ? 'text-[#8C8478]' : 'text-[#FF3B2F]'
+                    className={`absolute -bottom-[3px] -right-[3px] z-20 flex h-[15px] w-[15px] items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-popover)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${
+                      tab.muted ? 'text-[var(--text-muted)]' : 'text-[var(--accent)]'
                     }`}
                   >
                     {tab.muted ? (
-                      <VolumeX className="h-[8.5px] w-[8.5px]" strokeWidth={2.2} />
+                      <VolumeX className="h-[9px] w-[9px]" strokeWidth={1.7} />
                     ) : (
-                      <Volume2 className="h-[8.5px] w-[8.5px]" strokeWidth={2.2} />
+                      <Volume2 className="h-[9px] w-[9px]" strokeWidth={1.7} />
                     )}
                   </button>
                 )}
@@ -632,35 +617,43 @@ export function VerticalTabRail({
                 setDragOverState(null);
               }}
               onContextMenu={(e) => onTabContextMenu(e, tab.id)}
-              className={`ecs-row-anim group relative flex h-[36px] items-center rounded-[6px] border ${
+              className={`ecs-row-anim group relative flex h-[34px] items-center rounded-[7px] ${
                 isDragSplit
-                  ? 'border-[#FF3B2F] bg-[rgb(79,18,32)] text-[#F4ECDC]'
+                  ? 'border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                   : isActive
-                    ? 'border-[#B00203] bg-[#0F0D0C] text-[#F4ECDC]'
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                     : isSplitMember
-                      ? 'border-[#B00203]/65 bg-[#0F0D0C]/70 text-[#CFC6B4] hover:bg-[rgb(79,18,32)]/80 hover:text-[#F4ECDC]'
-                      : 'border-transparent text-[#CFC6B4] hover:border-[#2A2522] hover:bg-[rgb(79,18,32)]/80 hover:text-[#F4ECDC]'
+                      ? 'bg-[var(--bg-surface)]/50 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
+              {/* Thin 2px vertical accent rail on active tab */}
+              {isActive && !isDragSplit && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-[7px] left-0 w-[2px] rounded-full bg-[var(--accent)]"
+                />
+              )}
+
               {isDragBefore && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-[-1px] z-30 h-[2px] bg-[#F2C811]"
+                  className="pointer-events-none absolute inset-x-1 top-[-1px] z-30 h-[2px] rounded-full bg-[var(--accent)]"
                 />
               )}
               {isDragAfter && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-[-1px] z-30 h-[2px] bg-[#F2C811]"
+                  className="pointer-events-none absolute inset-x-1 bottom-[-1px] z-30 h-[2px] rounded-full bg-[var(--accent)]"
                 />
               )}
               {isDragSplit && (
                 <span
                   aria-hidden="true"
                   data-testid={`vertical-tab-split-drop-hint-${tab.id}`}
-                  className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center gap-1.5 rounded-[5px] bg-[rgb(79,18,32)]/95 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#F4ECDC]"
+                  className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center gap-1.5 rounded-[7px] bg-[var(--accent-soft)] text-[11.5px] font-medium text-[var(--text-primary)]"
                 >
-                  <Columns2 className="h-3.5 w-3.5 text-[#FF3B2F]" strokeWidth={2.2} />
+                  <Columns2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
                   <span>{t.splitDropLabel}</span>
                 </span>
               )}
@@ -687,22 +680,22 @@ export function VerticalTabRail({
                   }`}
                 >
                   {tab.isLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF3B2F]" strokeWidth={2.2} />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" strokeWidth={1.7} />
                   ) : (
                     <FaviconIcon
                       favicon={tab.favicon}
                       faviconUrl={tab.faviconUrl}
-                      className="h-[14px] w-[14px]"
+                      className="h-[14.5px] w-[14.5px]"
                     />
                   )}
                 </span>
                 <span
-                  className={`min-w-0 flex-1 truncate font-mono text-[11.5px] leading-none ${
+                  className={`min-w-0 flex-1 truncate text-[13px] leading-none ${
                     isActive
-                      ? 'font-bold text-[#F4ECDC]'
+                      ? 'font-medium text-[var(--text-primary)]'
                       : isSleeping
-                        ? 'font-normal text-[#8C8478] group-hover:text-[#CFC6B4]'
-                        : 'font-normal text-[#CFC6B4] group-hover:text-[#F4ECDC]'
+                        ? 'font-normal text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'
+                        : 'font-normal text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {tabTitle}
@@ -711,8 +704,8 @@ export function VerticalTabRail({
                   <Moon
                     aria-hidden="true"
                     data-testid={`vertical-tab-sleep-icon-${tab.id}`}
-                    className="h-3 w-3 shrink-0 text-[#8C8478] group-hover:hidden"
-                    strokeWidth={2}
+                    className="h-3 w-3 shrink-0 text-[var(--text-muted)] group-hover:hidden"
+                    strokeWidth={1.5}
                   />
                 )}
               </button>
@@ -726,14 +719,14 @@ export function VerticalTabRail({
                   }}
                   aria-label={tab.muted ? `${t.unmuteTab}: ${tabTitle}` : `${t.muteTab}: ${tabTitle}`}
                   title={tab.muted ? t.unmuteTab : t.muteTab}
-                  className={`ecs-btn-anim ecs-icon-pop absolute right-[26px] top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] items-center justify-center hover:bg-[#B00203] hover:text-[#F4ECDC] ${
-                    tab.muted ? 'text-[#8C8478]' : 'text-[#FF3B2F]'
+                  className={`ecs-btn-anim absolute right-[25px] top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] items-center justify-center rounded-[5px] hover:bg-[var(--bg-hover)] ${
+                    tab.muted ? 'text-[var(--text-muted)] hover:text-[var(--text-primary)]' : 'text-[var(--accent)]'
                   }`}
                 >
                   {tab.muted ? (
-                    <VolumeX className="h-3 w-3" strokeWidth={2.1} />
+                    <VolumeX className="h-3.5 w-3.5" strokeWidth={1.5} />
                   ) : (
-                    <Volume2 className="h-3 w-3" strokeWidth={2.1} />
+                    <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                   )}
                 </button>
               )}
@@ -746,19 +739,19 @@ export function VerticalTabRail({
                 }}
                 aria-label={`${t.closeTab}: ${tabTitle}`}
                 title={`${t.closeTab} (Ctrl+W)`}
-                className={`ecs-btn-anim ecs-x-spin absolute right-[5px] top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] items-center justify-center hover:bg-[#B00203] hover:text-[#F4ECDC] ${
+                className={`ecs-btn-anim absolute right-[5px] top-1/2 -translate-y-1/2 flex h-[20px] w-[20px] items-center justify-center rounded-[5px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${
                   isActive
-                    ? 'text-[#8C8478] opacity-100'
-                    : 'pointer-events-none text-[#8C8478] opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'
+                    ? 'opacity-100'
+                    : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'
                 }`}
               >
-                <X className="h-[11.5px] w-[11.5px]" strokeWidth={2.4} />
+                <X className="h-[13px] w-[13px]" strokeWidth={1.5} />
               </button>
             </div>
           );
         })}
 
-        {/* Inline New Tab button directly below the last tab */}
+        {/* Single calm New Tab button directly below the last tab */}
         {isCollapsed ? (
           <button
             type="button"
@@ -766,9 +759,9 @@ export function VerticalTabRail({
             aria-label={t.newTab}
             title={`${t.newTab} (Ctrl+T)`}
             data-testid="vertical-new-tab-inline-btn"
-            className="ecs-btn-anim ecs-plus-spin mt-0.5 flex h-[36px] w-[36px] shrink-0 items-center justify-center border border-[#2A2522] bg-[#1A1715] text-[#F4ECDC] hover:border-[#B00203] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim mt-0.5 flex h-[34px] w-[36px] shrink-0 items-center justify-center rounded-[7px] bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <Plus className="h-4 w-4" strokeWidth={2.4} />
+            <Plus className="h-4 w-4" strokeWidth={1.6} />
           </button>
         ) : (
           <button
@@ -777,13 +770,15 @@ export function VerticalTabRail({
             aria-label={t.newTab}
             title={`${t.newTab} (Ctrl+T)`}
             data-testid="vertical-new-tab-inline-btn"
-            className="ecs-btn-anim group pixel-btn mt-1.5 flex h-[34px] w-full items-center justify-between gap-2 bg-[#F4ECDC] px-2.5 font-mono text-[11.5px] font-bold text-[#070606] hover:bg-[rgb(106,21,38)] hover:text-[#F4ECDC]"
+            className="ecs-btn-anim mt-1 flex h-[34px] w-full items-center justify-between gap-2 rounded-[7px] bg-transparent px-2.5 text-[13px] font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <span className="flex min-w-0 items-center gap-2">
-              <Plus className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:rotate-90 group-hover:scale-110" strokeWidth={2.6} />
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Plus className="h-[15px] w-[15px] shrink-0" strokeWidth={1.6} />
               <span className="truncate">{t.newTab}</span>
             </span>
-            {showNewTabShortcut && <span className="shrink-0 text-[10px] opacity-75">Ctrl+T</span>}
+            {showNewTabShortcut && (
+              <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">Ctrl+T</span>
+            )}
           </button>
         )}
       </div>
@@ -809,10 +804,10 @@ export function VerticalTabRail({
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 left-[3px] w-[2px] transition-colors ${
+          className={`pointer-events-none absolute inset-y-0 left-[3px] w-[2px] transition-colors duration-150 ${
             isResizing
-              ? 'bg-[#FF3B2F]'
-              : 'bg-transparent group-hover/resizer:bg-[#B00203] group-focus-visible/resizer:bg-[#FF3B2F]'
+              ? 'bg-[var(--accent)]'
+              : 'bg-transparent group-hover/resizer:bg-[var(--border-strong)] group-focus-visible/resizer:bg-[var(--accent)]'
           }`}
         />
       </div>

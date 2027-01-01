@@ -73,14 +73,14 @@ export function FindInPageBar({
       aria-label={t.findInPage}
       data-testid="find-in-page-bar"
       onMouseDown={(e) => e.stopPropagation()}
-      className={`pixel-popover ecs-popover-enter fixed right-3 z-50 flex h-[40px] w-[364px] max-w-[calc(100vw-24px)] items-center gap-1.5 px-2 text-[#F4ECDC] focus-within:border-[#B00203] ${
+      className={`ecs-popover ecs-popover-enter fixed right-3 z-50 flex h-[40px] w-[356px] max-w-[calc(100vw-24px)] items-center gap-1 rounded-[10px] px-2.5 text-[var(--text-primary)] ${
         tabLayout === 'vertical'
           ? splitViewEnabled
-            ? 'top-[86px]'
-            : 'top-[54px]'
+            ? 'top-[82px]'
+            : 'top-[52px]'
           : splitViewEnabled
-            ? 'top-[128px]'
-            : 'top-[96px]'
+            ? 'top-[122px]'
+            : 'top-[92px]'
       }`}
     >
       <input
@@ -94,19 +94,19 @@ export function FindInPageBar({
         aria-label={t.findInPage}
         placeholder={t.findInPage}
         data-testid="find-in-page-input"
-        className="ecs-bare-input min-w-0 flex-1 bg-transparent px-1 font-mono text-[12px] text-[#F4ECDC] outline-none placeholder:text-[#8C8478] caret-[#F2C811]"
+        className="ecs-bare-input min-w-0 flex-1 bg-transparent px-1 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] caret-[var(--text-primary)]"
       />
 
       <span
         data-testid="find-in-page-count"
-        className={`shrink-0 px-1 font-mono text-[11px] font-bold tabular-nums ${
-          hasQuery && totalMatches === 0 ? 'text-[#FF3B2F]' : 'text-[#CFC6B4]'
+        className={`shrink-0 px-1 font-mono text-[11.5px] tabular-nums ${
+          hasQuery && totalMatches === 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
         }`}
       >
         {readout}
       </span>
 
-      <div className="h-[16px] w-px shrink-0 bg-[rgba(244,236,220,0.14)]" aria-hidden="true" />
+      <div className="mx-0.5 h-[16px] w-px shrink-0 bg-[var(--border-subtle)]" aria-hidden="true" />
 
       <button
         type="button"
@@ -114,10 +114,10 @@ export function FindInPageBar({
         aria-pressed={matchCase}
         aria-label={t.matchCase}
         title={t.matchCase}
-        className={`ecs-btn-anim pixel-btn-sm flex h-[24px] w-[26px] shrink-0 items-center justify-center font-mono text-[11px] font-bold ${
+        className={`ecs-btn-anim flex h-[26px] w-[28px] shrink-0 items-center justify-center rounded-[6px] font-mono text-[11.5px] font-medium ${
           matchCase
-            ? 'bg-[#B00203] text-[#F4ECDC]'
-            : 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
         }`}
       >
         Aa
@@ -129,13 +129,13 @@ export function FindInPageBar({
         disabled={totalMatches === 0}
         aria-label={t.prevMatch}
         title={`${t.prevMatch} (Shift+Enter)`}
-        className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[24px] w-[24px] shrink-0 items-center justify-center ${
+        className={`ecs-btn-anim flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[6px] ${
           totalMatches > 0
-            ? 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
-            : 'cursor-default text-[#4C4641]'
+            ? 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+            : 'cursor-default text-[var(--text-muted)] opacity-45'
         }`}
       >
-        <ChevronUp className="h-3.5 w-3.5" strokeWidth={2.2} />
+        <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.6} />
       </button>
 
       <button
@@ -144,13 +144,13 @@ export function FindInPageBar({
         disabled={totalMatches === 0}
         aria-label={t.nextMatch}
         title={`${t.nextMatch} (Enter)`}
-        className={`ecs-btn-anim ecs-icon-pop pixel-btn-sm flex h-[24px] w-[24px] shrink-0 items-center justify-center ${
+        className={`ecs-btn-anim flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[6px] ${
           totalMatches > 0
-            ? 'text-[#CFC6B4] hover:bg-[rgb(79,18,32)] hover:text-[#F4ECDC]'
-            : 'cursor-default text-[#4C4641]'
+            ? 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+            : 'cursor-default text-[var(--text-muted)] opacity-45'
         }`}
       >
-        <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.2} />
+        <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.6} />
       </button>
 
       <button
@@ -158,9 +158,9 @@ export function FindInPageBar({
         onClick={onClose}
         aria-label={t.closeFindBar}
         title={`${t.close} (Esc)`}
-        className="ecs-btn-anim ecs-x-spin pixel-btn-sm flex h-[24px] w-[24px] shrink-0 items-center justify-center text-[#8C8478] hover:bg-[#B00203] hover:text-[#F4ECDC]"
+        className="ecs-btn-anim flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
-        <X className="h-3.5 w-3.5" strokeWidth={2.2} />
+        <X className="h-3.5 w-3.5" strokeWidth={1.6} />
       </button>
     </div>
   );
